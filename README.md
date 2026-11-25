@@ -1,141 +1,145 @@
-# AnonAyna — MVP iskeleti (yerel)
+# Aynan — MVP iskeleti (yerel)
 
-Kayıtsız, mobil öncelikli bir PWA: 90 saniyelik test + anonim arkadaş değerlendirme oyunu.
-Çalışma adı: MaskeTest. Plan: [`../TEKNIK_PLAN.md`](../TEKNIK_PLAN.md).
+**Aynan** (senin ayna'n): kayıtsız, mobil öncelikli PWA. 90 saniyelik test + anonim arkadaş değerlendirme oyunu.
 
-> **Durum:** Yalnızca bu makinede yerel geliştirme. GitHub reposu, deploy, Firebase Blaze, ücretli API
-> ve ödeme **yok**. Tema metinleri **yer tutucudur** (arayüzde "Örnek içerik" rozetiyle işaretli).
+- Repo / klasör adı: `anonayna` (değişmez)
+- Resmi ürün adı (arayüz): **Aynan**
+- Hedef adres: `https://aynan.vercel.app` (henüz yayınlanmadı)
+- Yedek Vercel isimleri (yalnızca belge): `gizliayna.vercel.app`, `masketest.vercel.app`
+- Plan: [`../TEKNIK_PLAN.md`](../TEKNIK_PLAN.md)
+- Tema kaynağı: [`../themes.json`](../themes.json) (uygulama `content/themes.json` kopyasını yükler)
+
+> **Durum:** Yalnızca yerel geliştirme. GitHub push, deploy, ücretli API ve ödeme **yok**. Şimdilik sıfır masraf.
 
 ## Akış
 
 1. **Ana sayfa (`/`)**: 3 temadan biri seçilir ve 18+ beyanı verilir.
-2. **Test (`/test/{tema}`)**: 8 soru çözülür, arketip hesaplanır, sahip 3 iddiaya kendi puanını (1–5) verir.
-3. **Sonuç paneli (`/sonuc/{slug}`)**: sonuç kartı, kısa link `/t/{slug}`, link kopyalama ve X/Web Share paylaşımı,
-   Story 9:16 ve X 16:9 PNG indirme. `owner_token` tarayıcıda (localStorage) durur, sunucuda yalnızca SHA-256 hash'i saklanır.
-4. **Arkadaş sayfası (`/t/{slug}`)**: hesapsız; 3 iddia 1–5 puanlanır, "sence hangisi?" tahmini yapılır,
-   isteğe bağlı ≤140 karakter gizli not bırakılır (önce moderasyon). OG/Twitter meta görselleri hazır.
-5. **Kilit:** 0–1 yanıtta sahip yalnızca sayacı ve ilk notun kısaltılmış önizlemesini görür. **En az 2 yanıtla**
-   tam döküm, "Kendini Sanışın vs. Çevrenin Seni Gördüğü" kör nokta grafiği, arketip oyları ve
-   karşılaştırma kartı ("Ben kendimi X sandım, arkadaşlarım Y dedi") açılır. Sahip isterse karşılaştırmayı linkinde
-   herkese açar; açmazsa karşılaştırma görseli yalnız token ile alınabilir.
+   Temalar: *Aşk ve Kıskançlık Masken* (`ask-kiskanclik`), *Arkadaş Grubundaki Rolün* (`grup-rolu`), *Kriz Anı Testi* (`kriz-ani`).
+2. **Test (`/test/{tema}`)**: 8 soru × 4 şık. Şık puanları toplanır, en yüksek arketip (5 aday) kazanır; eşitlikte `archetypes` dizisinde önce gelen.
+3. **Öz değerlendirme ve arkadaş puanı:** 3 iddia, ölçek `uyum4` — Aynen öyle (3), Biraz öyle (2), Pek değil (1), Hiç alakası yok (0).
+4. **Sonuç paneli (`/sonuc/{slug}`)** ve kısa link `/t/{slug}`. Story 9:16 ve X 16:9 PNG + OG. `owner_token` tarayıcıda, sunucuda yalnızca hash.
+5. **Arkadaş:** hesapsız 3 iddia + “sence hangisi?” + isteğe bağlı ≤140 karakter not (önce moderasyon).
+6. **Kilit:** 2 yanıtla kör nokta grafiği ve “Ben kendimi X sandım, arkadaşlarım Y dedi” kartı açılır.
 
-## Güvenlik ve hukuk (MVP'de olanlar)
+## Güvenlik ve hukuk
 
 | Konu | Uygulama |
 |---|---|
-| Moderasyon | `src/lib/moderation/rules.ts`: küfür (leetspeak/ayırıcıya dayanıklı), hakaret, tehdit, telefon, e-posta, link, sosyal hesap, isim (yaygın Türkçe adlar + "Ad Soyad" kalıbı), ifşa (adres, okul, TC kimlik, plaka). Reddedilen notun metni saklanmaz. |
-| LLM kancası | `src/lib/moderation/llm.ts`: **varsayılan kapalı**, sağlayıcı bağlı değil. Açılıp sağlayıcı yoksa veya hata verirse **reddeder (fail-closed)**. |
-| Sahte mesaj / "kim yazdı" | Bot ya da sahte not yok. Notlar karıştırılarak, zaman damgası olmadan gösterilir. Cihaz/IP hash'leri asla sahibine dönmez (testlerle doğrulandı). |
-| Rate limit | IP hash'i başına: test oluşturma 10/saat, yanıt 30/saat, aynı teste 5/saat; cihaz çerezi başına teste tek yanıt; bildirim ve şikayet sınırlı. |
-| Sahip araçları | Not silme, not bildirme (gizlenir + rapor), link dondurma/açma, testi ve tüm notları hemen silme. |
-| Ziyaretçi | "Bu linki bildir"; 3 bildirimde link otomatik dondurulur. |
-| Saklama | Her kayıtta `expiresAt` = +30 gün. Bellek-içi depo okurken süresi geçeni siler; `/api/admin/purge` toplu temizler. Firestore'da TTL alanları `firestore.indexes.json` içinde. |
-| CSRF / başlıklar | Yazma uçlarında Origin kontrolü, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`. |
-| Firestore kuralları | `firestore.rules`: istemciye tamamen kapalı. Tüm erişim sunucuda `firebase-admin` ile, yukarıdaki kontrollerden geçerek yapılır. |
-| KVKK / 5651 | `/kvkk`, `/kosullar`, `/sikayet` (şikayet formu → `complaints_5651`). Metinler **TASLAK**; hukukçu onayı ve veri sorumlusu bilgileri gerekli. |
-| Ödeme | `src/lib/payments.ts` + `/api/payments/shadow-report`: **stub**, her zaman 501 döner. "Kim yazdı" hiçbir pakette satılmaz. |
+| Moderasyon | Kural filtresi **her zaman** zorunludur (LLM kapalıyken, anahtar yokken ve 429'da da). Küfür (maskeli/boşluklu), kimlik hedefli hakaret, tehdit, telefon `(?:\+90\|0)\s*5\d{2}…`, e-posta, IBAN, TCKN adayı, `@kullanıcıadı`, instagram.com / t.me / wa.me / tiktok.com. |
+| Hafif sözler | `salak` / `aptal` gibi sözler **yayınlanır**, yalnızca iç kayıtta işaretlenir. |
+| Kullanıcı mesajı | Reddedilen notta yalnızca “Bu not yayınlanamaz.” Eşleşen veri ve neden kodu dönülmez. |
+| LLM kancası | Varsayılan **kapalı**. Sağlayıcı: **Groq** (OpenAI uyumlu). Model: `GROQ_MODEL` (varsayılan `openai/gpt-oss-safeguard-20b`, alternatif `openai/gpt-oss-20b`). `GROQ_API_KEY` yoksa gerçek çağrı yapılmaz. Gemini varsayılan değildir. Etkin + 429/hata → not reddedilir (fail-closed). |
+| Sahte mesaj / “kim yazdı” | Yok ve satılmaz. |
+| Rate limit | IP/cihaz hash'i; teste cihaz başına tek yanıt. |
+| Saklama | **14 gün.** `expiresAt` alanı vardır; **Firestore TTL kullanılmaz** (faturalandırma / Blaze riski). Okurken süresi dolan kayıt silinir veya gizlenir. Günlük temizlik: `/api/cron/purge` (normal silmeler). |
+| Firestore kuralları | İstemciye tamamen kapalı. Erişim Vercel route handler + Admin SDK. **Firebase Functions yok.** |
+| KVKK / 5651 | `/kvkk`, `/kosullar`, `/sikayet` — **TASLAK**, 14 gün metne işlendi. |
+| Ödeme | Yok. Stub `/api/payments/shadow-report` her zaman 501. |
 
 ## Kurulum
 
-Gereksinimler: Node.js 20+ (24 ile denendi), npm. E2E testi için Chrome (`/usr/bin/google-chrome` ya da `CHROME_PATH`).
+Gereksinimler: Node.js 20+ (24 ile denendi), npm. E2E için Chrome (`/usr/bin/google-chrome` veya `CHROME_PATH`).
 
 ```bash
 cd /workspace/anonayna/app
 npm install
-cp .env.example .env.local      # isteğe bağlı; varsayılanlarla da çalışır
-npm run dev                     # http://localhost:3000 (bellek-içi depo)
+cp .env.example .env.local
+npm run dev          # http://localhost:3000 (bellek-içi depo)
+npm run build && npm start
 ```
 
-Üretim build'i:
-
 ```bash
-npm run build && npm start
+npm test             # Vitest
+npm run test:e2e     # Playwright; ekran görüntüleri ../ekran-goruntuleri/
+npm run test:all     # lint + typecheck + birim + build + e2e
 ```
 
 ### Ortam değişkenleri
 
+Ayrıntı: `.env.example`. Özet:
+
 | Değişken | Varsayılan | Açıklama |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | OG görselleri için mutlak adres |
-| `HASH_SALT` | yerel geliştirme tuzu | IP/cihaz hash tuzu. **Üretimde değiştir.** |
-| `FIRESTORE_EMULATOR_HOST` | boş | Tanımlıysa Firestore emulator kullanılır |
-| `FIREBASE_PROJECT_ID` | `demo-anonayna` | Emulator proje kimliği (`demo-` öneki gerçek projeye bağlanmaz) |
-| `STORE` | boş | `memory`: bellek-içi depoyu zorlar |
-| `LLM_MODERATION_ENABLED` | `false` | LLM kancası (kapalı) |
-| `LLM_MODERATION_PROVIDER` | boş | Henüz uygulanmış sağlayıcı yok |
-| `ADMIN_SECRET` | boş | `/api/admin/metrics` ve `/api/admin/purge` için (`x-admin-secret` başlığı). Tanımsızsa uçlar 404 döner. |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | Üretimde `https://aynan.vercel.app` |
+| `HASH_SALT` | yerel tuz | **Üretimde değiştir** |
+| `STORE` | boş | `memory` ile belleği zorlar |
+| `FIRESTORE_EMULATOR_HOST` / `FIREBASE_PROJECT_ID` | boş | Emulator (Java 11+) |
+| `FIREBASE_SERVICE_ACCOUNT` veya `FIREBASE_PROJECT_ID` + `FIREBASE_CLIENT_EMAIL` + `FIREBASE_PRIVATE_KEY` | boş | Üretim Firestore (Spark, Vercel env) |
+| `LLM_MODERATION_ENABLED` | `false` | Groq kancası |
+| `GROQ_API_KEY` / `GROQ_MODEL` | boş / safeguard-20b | Anahtar yoksa çağrı yok |
+| `ADMIN_SECRET` | boş | `/api/admin/*` |
+| `CRON_SECRET` | boş | Vercel Cron → `/api/cron/purge` |
 
-### Firestore emulator
+## Vercel Cron (Hobby) — günlük temizlik
 
-Bu makinede **Java olmadığı için emulator çalıştırılamadı**; uygulama otomatik olarak bellek-içi depoya düşer
-(veriler sunucu yeniden başlayınca silinir). Java 11+ olan bir makinede:
+**Uygun ve ücretsiz kotaya dahildir**, şu sınırlarla:
 
-```bash
-npm run emulators          # ayrı terminal: Firestore emulator :8080, UI :4000
-npm run dev:emulator       # uygulama emulator'a bağlanır
-```
+- Hobby planında cron **günde en fazla 1 kez** çalışır; daha sık ifade deploy'u bozar.
+- Saat hassasiyeti **±59 dakika**. `vercel.json` içinde `15 0 * * *` (00:15 UTC, Türkiye saatiyle yaklaşık 03:15; fiilen 03:15–04:14 aralığında).
+- Çağrı, Vercel Function kotasına (Hobby: 1 milyon çağrı / ay) dahildir. Günde bir temizlik bu kotayı etkilemez.
+- Hobby **ticari olmayan / kişisel** kullanım içindir. Şimdilik ödeme olmadığı için uygun; ileride ücretli ürün olursa Pro gerekir.
 
-## Testler
+`CRON_SECRET` tanımlıysa Vercel `Authorization: Bearer <CRON_SECRET>` gönderir. Tanımsızsa cron ucu 404 döner (yanlışlıkla açık temizlik olmasın).
 
-```bash
-npm test             # Vitest: moderasyon, kilit, puanlama, servis akışı (bellek-içi depo)
-npm run test:e2e     # Playwright: build edilmiş uygulamayı :3200'de açar, uçtan uca akış + ekran görüntüleri
-npm run test:all     # lint + typecheck + birim + build + e2e
-```
+## Ücretsiz yayın rehberi (şimdilik yayınlama)
 
-E2E testi ekran görüntülerini `../ekran-goruntuleri/` altına, kart PNG'lerini `../ekran-goruntuleri/kartlar/` altına yazar.
+Hedef: **Vercel Hobby + Firebase Spark**, sıfır masraf. Bu adımlar Fatih'in hesaplarıyla, onayından sonra yapılır. Bu kutudan push / deploy / hesap açma yapılmaz.
 
-## Dizin yapısı
+### Kota notları
 
-```
-src/
-  app/                    sayfalar ve API route'ları
-    api/tests/...         test oluşturma, herkese açık görünüm, sahip görünümü, yanıt, not işlemleri, ayarlar, bildirim
-    api/og/[slug]         paylaşım kartları (Satori/next/og, DejaVu Sans; Türkçe karakter destekli)
-    api/complaints        5651 şikayetleri
-    api/events            metrik olayları (test_start, link_copy, friend_open)
-    api/admin/*           metrikler + temizlik (ADMIN_SECRET)
-    api/payments/*        ödeme stub'ı (501)
-  components/             istemci bileşenleri (ThemePicker, TestRunner, OwnerDashboard, FriendForm…)
-  lib/
-    themes.ts             3 YER TUTUCU tema (8 soru × 4 seçenek, 4 arketip × 3 iddia)
-    scoring.ts            arketip hesaplama
-    moderation/           kural tabanlı filtre + LLM kancası
-    unlock.ts             kilit, kör nokta, karşılaştırma
-    service.ts            iş kuralları (rate limit, sahiplik, dondurma, silme, metrikler)
-    store/                Store arayüzü, bellek-içi depo, Firestore (firebase-admin) adaptörü
-tests/                    Vitest birim testleri
-e2e/                      Playwright uçtan uca testi
-firestore.rules, firestore.indexes.json, firebase.json
-```
+- **Vercel Hobby (ücretsiz, ticari olmayan kullanım):** 1 milyon function çağrısı / ay, 100 GB data transfer, 4 CPU-saat, günlük cron. Kota aşılırsa dönem sonuna kadar durur; kart çekilmez. Ticari satış başlarsa Pro gerekir.
+- **Firebase Spark (ücretsiz):** Firestore **günlük** 50.000 okuma, 20.000 yazma, 20.000 silme; 1 GB depolama. Cloud Functions ve Blaze **gerekmez**. TTL özelliği açılmamalıdır (silme faturası / Blaze riski).
+- Tahmini okuma: bir sonuç paneli ≈ 2 okuma (test + yanıt listesi); paylaşım kartı sonuçta 1, karşılaştırmada 2. Viral olursa Spark tavanı dar gelebilir — o zaman büyüme kararı ayrıca alınır.
 
-## Metrikler
+### Fatih'in yapması gerekenler
 
-Olaylar `events` koleksiyonunda tutulur: `test_start`, `test_complete`, `link_copy`, `friend_open`, `friend_response`.
-`/api/admin/metrics` tamamlama oranını, arkadaş yanıt oranını ve K-faktörü tahminini (arkadaş yanıtı / tamamlanan test) döndürür.
+1. [vercel.com](https://vercel.com) üzerinde ücretsiz **Hobby** hesabı (ticari olmayan kullanım).
+2. [Firebase](https://console.firebase.google.com) üzerinde ücretsiz **Spark** projesi; yalnızca Firestore (Native). Functions, Blaze, ücretli API, fatura hesabı açma.
+3. Firestore kurallarını ve (boş) index dosyasını yükle: `firebase.json`, `firestore.rules`, `firestore.indexes.json`. TTL **açma**.
+4. Bir **servis hesabı** oluştur (Project settings → Service accounts). JSON'u yalnızca Vercel ortam değişkenlerine koy; repoya, sohbete veya ekran görüntüsüne yapıştırma.
+5. GitHub'da özel repo (klasör adı `anonayna` kalabilir) — bu ortamdan push yapılmaz; Fatih bağlar.
+6. Vercel projesini GitHub'a bağla. Üretim domain'i olarak `aynan.vercel.app` al (doluysa yedek: `gizliayna` veya `masketest`). Özel alan adı şimdilik alma (masraf).
+7. Vercel proje env'leri (Production + Preview):
+   - `NEXT_PUBLIC_SITE_URL=https://aynan.vercel.app`
+   - `HASH_SALT` (uzun, rastgele)
+   - `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` (veya `FIREBASE_SERVICE_ACCOUNT`)
+   - `CRON_SECRET` (rastgele; Vercel Cron bunu kullanır)
+   - `ADMIN_SECRET` (isteğe bağlı, elle temizlik / metrik)
+   - LLM şimdilik kapalı bırak (`LLM_MODERATION_ENABLED` tanımlama). İleride ücretsiz Groq katmanı denenecekse `GROQ_API_KEY` ayrı onayla eklenir.
+8. İlk deploy'dan sonra `https://aynan.vercel.app` üzerinde bir test çöz, süresi dolmamış bir linkin açıldığını ve `/kvkk` metnindeki 14 günü kontrol et.
+9. Hukukçu onayı ve veri sorumlusu / yer sağlayıcı bilgileri hâlâ eksik; yayından önce tamamlanmalı.
+10. Ödeme hesabı (Iyzico / Stripe) **açılmayacak**.
 
 ## Bilinen eksikler
 
-- **Firestore adaptörü emulator'a karşı test edilmedi** (Java yok). Kod derleniyor; tüm akış bellek-içi depoyla doğrulandı.
-- Tema, soru ve arketip metinleri yer tutucu. İçerik kalitesi viral döngünün ana kaldıracı.
-- Kural tabanlı isim tespiti sınırlı: liste dışı adlar ve küçük harfle yazılmış "ad soyad" geçebilir. "Can", "Deniz", "Umut" gibi gündelik sözcükle çakışan adlar bilinçli olarak listede değil. LLM katmanı bu boşluğu kapatmak için tasarlandı.
-- Cihaz kurtarma (e-posta / magic link) yok. Token yalnız testin çözüldüğü tarayıcıda.
-- Rate limit sayaçları bellek-içi depoda süreç başına tutulur. Çok örnekli üretimde Firestore deposu (transaction) kullanılmalı.
-- Firestore TTL silmesi gerçek projede ayrıca etkinleştirilmeli. Emulator TTL uygulamaz; `/api/admin/purge` zamanlanmış görevle çağrılmalı.
-- KVKK, koşullar ve 5651 metinleri taslak. Veri sorumlusu ve yer sağlayıcı bilgileri boş.
-- Bildirilen içerikler için yönetici inceleme paneli yok (kayıtlar `reports` ve `complaints_5651` koleksiyonlarında).
-- PWA: manifest, ikonlar ve minimal servis çalışanı (çevrimdışı uyarısı) var. Push bildirimi yok.
-- Paylaşım kartı görselleri önbelleğe alınmıyor (Storage yok); her istekte üretiliyor.
+- Firestore adaptörü emulator'a karşı test edilmedi (bu kutuda Java yok). Akış bellek-içi depoyla doğrulandı.
+- Cihaz kurtarma (magic link) yok.
+- Rate limit sayaçları bellek-içi depoda süreç başına; üretimde Firestore transaction kullanılır.
+- KVKK / 5651 metinleri taslak.
+- Bildirilen içerikler için yönetici inceleme paneli yok.
+- `themes.json` içeriğinde düzeltilmesi gereken yazım sorunları var (şema geçerli; aşağıya bak).
 
-## Fatih'in kararını bekleyen maddeler
+## themes.json — içerik notları
 
-1. **Resmi ad ve alan adı:** AnonAyna mı, MaskeTest mi? Domain alınacak mı? (masraf)
-2. **İlk 3–5 temanın metinleri:** Yer tutucular senin onayladığın metinlerle değişecek.
-3. **Magic link / cihaz kurtarma** MVP'ye girsin mi?
-4. **Saklama süresi:** 30 gün mü (şu an), yoksa 24–72 saat mi?
-5. **Şikayet kayıtlarının saklama süresi** (şu an 1 yıl; hukukçu görüşü gerekli).
-6. **LLM moderasyonu:** Gemini Flash ücretsiz katmanla açılsın mı? Ücretli kullanım için tavan ne?
-7. **Ödeme sağlayıcısı:** Iyzico mu, Stripe / Lemon Squeezy mi? Faz 2'de mi?
-8. **Yayın:** GitHub reposu, Firebase projesi (Spark → Blaze) ve barındırma ne zaman açılacak?
-9. **Hukuki metinler:** Veri sorumlusu / yer sağlayıcı bilgileri ve hukukçu onayı.
-10. **Bildirim eşiği:** 3 ziyaretçi bildiriminde otomatik dondurma uygun mu?
+Şema uyumlu: 3 tema, 8×4, 5 arketip, 3 iddia, `scaleId: uyum4`. Yer tutucu değil. Aşağıdaki yazım / dil sorunları dosyaya **dokunulmadan** bırakıldı:
+
+| Konum | Metin | Not |
+|---|---|---|
+| `ask-kiskanclik` açıklama | “nasıl bir typo'sun?” | Muhtemel “type” / “tip'sin” yazımı; bilinçli bir oyun değilse düzeltilmeli. |
+| `kriz-ani` açıklama | “kriz typo'n çıksın” | Aynı sorun, tutarlı. |
+| `ask-kiskanclik` q3.b | “profili biraz eviririm” | Anlam bulanık; muhtemel “evirip çeviririm”. |
+| `ask-kiskanclik` q3.c | “Espirili, … nabız ölçülür” | “Esprili”; “nabız ölçerim” daha doğal. |
+| `ask-kiskanclik` q5.c | “ertesi günü alırırım” | “alırım” olmalı. |
+| `grup-rolu` q1.d | “ayarlar centlerim” | “ayarlar merkezim”. |
+| `kriz-ani` / `plan_b` | “taşırısın” | “taşırsın”. |
+| `kriz-ani` q1 | “indiniz. İlk cümlein?” | “indin” (tekil sen) / “İlk cümlen?” |
+| `kriz-ani` q8.c | “Olurunu anlatılacak hikâyeye çeviririm” | “Olanı …” daha doğru. |
+| `kriz-ani` / `gozlemci` | En yüksek toplanabilir puan 10 (diğerleri 13–16) | Şema hatası değil; bu arketip biraz daha zor çıkar. |
+
+Uygunsuz (küfür, nefret, cinsel) ifade görülmedi. İdialar tema düzeyinde (arketipe özel değil); bu, karşılaştırma için tutarlı.
+
+## Bekleyen / bilinçli ertelenenler
+
+Fikir Botu karar verdi, uygulandı: ad **Aynan**, temalar `themes.json`, saklama 14 gün (TTL yok), kural filtresi zorunlu, Groq kancası kapalı, ödeme yok, sıfır masraf.
+
+Hâlâ Fatih'te: Vercel + Firebase hesapları ve yayın (yukarıdaki liste), hukukçu metinleri, `themes.json` yazım düzeltmeleri, ileride LLM / ücretli rapor istenirse ayrı onay.

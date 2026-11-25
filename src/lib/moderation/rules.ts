@@ -102,8 +102,10 @@ const MESSAGES: Record<ModerationReason, string> = {
   llm_unavailable: "Not kontrol servisine şu an ulaşılamıyor. Notsuz gönderebilir ya da biraz sonra deneyebilirsin.",
 };
 
+/** En fazla iki farklı nedeni tek mesajda birleştirir. */
 export function messageFor(reasons: ModerationReason[]): string | null {
-  return reasons.length ? MESSAGES[reasons[0]] : null;
+  if (!reasons.length) return null;
+  return [...new Set(reasons.map((r) => MESSAGES[r]))].slice(0, 2).join(" ");
 }
 
 /** Kural tabanlı moderasyon. Belirsiz durumda reddeder (fail-closed). */

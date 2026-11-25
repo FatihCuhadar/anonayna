@@ -78,18 +78,29 @@ export function CompareCard({ format, selfArchetype, friendsArchetype, sameArche
         <div style={{ display: "flex", fontSize: story ? 52 : 34, fontWeight: 700 }}>AnonAyna</div>
         <div style={{ display: "flex", fontSize: story ? 30 : 22, opacity: 0.8 }}>{responseCount} arkadaş yanıtladı</div>
       </div>
-      <div style={{ display: "flex", flexDirection: story ? "column" : "row", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <div style={{ display: "flex", fontSize: story ? 44 : 28, opacity: 0.85 }}>Ben kendimi</div>
-          <div style={{ display: "flex", fontSize: story ? 96 : 56, fontWeight: 700, color: ACCENT }}>{selfArchetype}</div>
-          <div style={{ display: "flex", fontSize: story ? 44 : 28, opacity: 0.85 }}>sandım.</div>
+      {story ? (
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", fontSize: 44, opacity: 0.85 }}>Ben kendimi</div>
+          <div style={{ display: "flex", fontSize: 96, fontWeight: 700, color: ACCENT, lineHeight: 1.1 }}>{selfArchetype}</div>
+          <div style={{ display: "flex", fontSize: 44, opacity: 0.85 }}>sandım.</div>
+          <div style={{ display: "flex", fontSize: 44, opacity: 0.85, marginTop: 80 }}>Arkadaşlarım</div>
+          <div style={{ display: "flex", fontSize: 96, fontWeight: 700, color: "#7ef0c7", lineHeight: 1.1 }}>{friendsArchetype}</div>
+          <div style={{ display: "flex", fontSize: 44, opacity: 0.85 }}>{sameArchetype ? "dedi. Aynı fikirdeyiz!" : "dedi."}</div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", flex: 1, marginTop: story ? 80 : 0, marginLeft: story ? 0 : 40 }}>
-          <div style={{ display: "flex", fontSize: story ? 44 : 28, opacity: 0.85 }}>Arkadaşlarım</div>
-          <div style={{ display: "flex", fontSize: story ? 96 : 56, fontWeight: 700, color: "#7ef0c7" }}>{friendsArchetype}</div>
-          <div style={{ display: "flex", fontSize: story ? 44 : 28, opacity: 0.85 }}>{sameArchetype ? "dedi. Aynı fikirdeyiz!" : "dedi."}</div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "row" }}>
+          <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+            <div style={{ display: "flex", fontSize: 28, opacity: 0.85 }}>Ben kendimi</div>
+            <div style={{ display: "flex", fontSize: 56, fontWeight: 700, color: ACCENT }}>{selfArchetype}</div>
+            <div style={{ display: "flex", fontSize: 28, opacity: 0.85 }}>sandım.</div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", flex: 1, marginLeft: 40 }}>
+            <div style={{ display: "flex", fontSize: 28, opacity: 0.85 }}>Arkadaşlarım</div>
+            <div style={{ display: "flex", fontSize: 56, fontWeight: 700, color: "#7ef0c7" }}>{friendsArchetype}</div>
+            <div style={{ display: "flex", fontSize: 28, opacity: 0.85 }}>{sameArchetype ? "dedi. Aynı fikirdeyiz!" : "dedi."}</div>
+          </div>
         </div>
-      </div>
+      )}
       {biggestGap ? (
         <div style={{ display: "flex", flexDirection: "column", padding: story ? "36px 40px" : "20px 28px", borderRadius: 28, background: "rgba(0,0,0,0.25)" }}>
           <div style={{ display: "flex", fontSize: story ? 32 : 20, opacity: 0.8 }}>En büyük kör nokta</div>

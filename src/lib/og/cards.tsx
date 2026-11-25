@@ -27,7 +27,7 @@ export function ResultCard({ format, themeTitle, archetypeName, tagline, claims 
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ display: "flex", fontSize: story ? 52 : 34, fontWeight: 700 }}>AnonAyna</div>
+        <div style={{ display: "flex", fontSize: story ? 52 : 34, fontWeight: 700 }}>Aynan</div>
         <div style={{ display: "flex", fontSize: story ? 30 : 22, opacity: 0.8 }}>{themeTitle}</div>
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>
@@ -75,7 +75,7 @@ export function CompareCard({ format, selfArchetype, friendsArchetype, sameArche
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ display: "flex", fontSize: story ? 52 : 34, fontWeight: 700 }}>AnonAyna</div>
+        <div style={{ display: "flex", fontSize: story ? 52 : 34, fontWeight: 700 }}>Aynan</div>
         <div style={{ display: "flex", fontSize: story ? 30 : 22, opacity: 0.8 }}>{responseCount} arkadaş yanıtladı</div>
       </div>
       {story ? (

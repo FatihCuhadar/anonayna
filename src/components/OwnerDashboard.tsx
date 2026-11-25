@@ -10,7 +10,7 @@ function Bar({ who, value, kind }: { who: string; value: number; kind: "self" | 
     <div className="bar">
       <span className="who">{who}</span>
       <div className="track">
-        <div className={`fill ${kind}`} style={{ width: `${(value / 5) * 100}%` }} />
+        <div className={`fill ${kind}`} style={{ width: `${(value / 3) * 100}%` }} />
       </div>
       <span className="val">{value}</span>
     </div>
@@ -102,7 +102,7 @@ export function OwnerDashboard({ slug }: { slug: string }) {
   };
   const nativeShare = async () => {
     track("link_copy", { slug });
-    if (navigator.share) await navigator.share({ title: "AnonAyna", text, url: link }).catch(() => {});
+    if (navigator.share) await navigator.share({ title: "Aynan", text, url: link }).catch(() => {});
     else copy();
   };
 
@@ -170,7 +170,6 @@ export function OwnerDashboard({ slug }: { slug: string }) {
       <div className="muted small">{data.test.themeTitle}</div>
       <div className="hero-name" data-testid="archetype">{data.test.archetypeName}</div>
       <p style={{ marginTop: 4 }}>{data.test.tagline}</p>
-      {data.test.placeholderContent && <span className="badge">Örnek içerik: metinler yer tutucu</span>}
       {frozen && <div className="error">Bu link donduruldu. Yeni yanıt alınmıyor.</div>}
 
       <div className="card">
@@ -251,7 +250,7 @@ export function OwnerDashboard({ slug }: { slug: string }) {
           <div className="card">
             <h2>Arkadaşların seni hangisi sanıyor?</h2>
             {v.archetypeVotes.map((a) => (
-              <div className="bar" key={a.key}>
+              <div className="bar" key={a.id}>
                 <span style={{ width: 130 }}>{a.name}</span>
                 <div className="track">
                   <div className="fill friends" style={{ width: `${(a.votes / v.responseCount) * 100}%` }} />
@@ -311,10 +310,10 @@ export function OwnerDashboard({ slug }: { slug: string }) {
       <div className="card">
         <h2>Gölge Analiz Raporu</h2>
         <p className="muted small">
-          Yapay zekâ, gelen puan ve notları senin için yorumlar. Kim yazdı bilgisi hiçbir pakette yoktur.
+          Şimdilik ödeme yok; Aynan ücretsiz. İleride eklenebilecek bir yorum raporu kim yazdı bilgisini asla içermez.
         </p>
         <button className="btn secondary" type="button" onClick={buyReport}>
-          Yakında · 49–79 TL
+          Şimdilik ücretsiz
         </button>
       </div>
 

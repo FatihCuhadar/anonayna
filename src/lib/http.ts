@@ -42,7 +42,7 @@ export function respond<T>(result: Result<T>, newDeviceId: string | null = null)
   const res = result.ok
     ? NextResponse.json(result.data)
     : NextResponse.json(
-        { error: result.code, message: result.message, ...(result.reasons ? { reasons: result.reasons } : {}) },
+        { error: result.code, message: result.message },
         { status: result.status },
       );
   res.headers.set("Cache-Control", "no-store");

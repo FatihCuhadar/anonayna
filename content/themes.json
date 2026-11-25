@@ -1,0 +1,1111 @@
+{
+  "schemaVersion": 1,
+  "product": "Aynan",
+  "locale": "tr",
+  "scoring": {
+    "method": "sum",
+    "tieBreak": "first_highest_in_archetype_order",
+    "notes": "Her şık, scores nesnesindeki arketip kimliklerine belirtilen tam sayı puanı ekler. Tema sonucu en yüksek toplam puana sahip arketiptir. Eşitlikte archetypes dizisindeki sırada önce gelen kazanır."
+  },
+  "claimScaleDefault": {
+    "id": "uyum4",
+    "type": "likert4",
+    "options": [
+      {
+        "id": "aynen",
+        "label": "Aynen öyle",
+        "value": 3
+      },
+      {
+        "id": "biraz",
+        "label": "Biraz öyle",
+        "value": 2
+      },
+      {
+        "id": "pek_degil",
+        "label": "Pek değil",
+        "value": 1
+      },
+      {
+        "id": "hic",
+        "label": "Hiç alakası yok",
+        "value": 0
+      }
+    ]
+  },
+  "themes": [
+    {
+      "id": "ask-kiskanclik",
+      "title": "Aşk ve Kıskançlık Masken",
+      "description": "Hoşlandığında, flört ederken veya ilişkide nasıl bir typo'sun? Sekiz kısa soruda masken çıksın; arkadaşların da gizlice puanlasın.",
+      "archetypes": [
+        {
+          "id": "buz_kral",
+          "name": "Buz Kralı",
+          "emoji": "🧊",
+          "description": "Dışarıdan sakin, içeride dosya çoktan kapanmış gibi durursun. Aslında bazen sadece hissini göstermemeyi seçiyorsun."
+        },
+        {
+          "id": "radarli",
+          "name": "Radar Modu",
+          "emoji": "📡",
+          "description": "Son görülme, hikâye izlenme ve 'çevrimiçi' yazısı senin hava durumu uygulaman. Kontrol etmek ister istemez elin gidiyor."
+        },
+        {
+          "id": "stratejist",
+          "name": "Romantik Stratejist",
+          "emoji": "🎯",
+          "description": "Tesadüf gibi duran planların vardır. Timing, mesafe ve doğru şarkı senin için ciddi iştir."
+        },
+        {
+          "id": "serbest_kus",
+          "name": "Serbest Kuş",
+          "emoji": "🕊️",
+          "description": "Bağlanırsın ama boğulmazsın. Alan bırakmayı meziyet sayarsın; yapışkan tempo seni kaçırır."
+        },
+        {
+          "id": "film_seti",
+          "name": "Film Seti",
+          "emoji": "🎬",
+          "description": "Küçük bir gecikme bile sende jenerik müziğini açar. Duyguyu yaşarsın, sonra kendi kendine 'abarttım mı' dersin."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "text": "Hoşlandığın biri 'hemen dönerim' deyip iki saattir yazmayınca ilk refleksin ne?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Telefonu kapatırım, zaten bir işi vardır.",
+              "scores": {
+                "buz_kral": 2,
+                "serbest_kus": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "Son görülmeye bir bakayım, sadece bilgi amaçlı.",
+              "scores": {
+                "radarli": 2,
+                "film_seti": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Ben de aynı saatte 'rastgele' bir reel atarım.",
+              "scores": {
+                "stratejist": 2,
+                "radarli": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "İçimde kısa bir dizi başlar, sonra kendimi toparlarım.",
+              "scores": {
+                "film_seti": 2,
+                "buz_kral": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "text": "İlk buluşma planı kime kalır genelde?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Karşı taraf önerir, ben 'tamam' derim.",
+              "scores": {
+                "buz_kral": 2,
+                "serbest_kus": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "Mekan, saat, kaçış planı: hepsi bende.",
+              "scores": {
+                "stratejist": 2,
+                "radarli": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Akışına bırakırım, fazla kurgulamam.",
+              "scores": {
+                "serbest_kus": 2,
+                "buz_kral": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "Plan yaparım ama heyecandan üç kez saati kontrol ederim.",
+              "scores": {
+                "film_seti": 2,
+                "stratejist": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "text": "Hikâyesinde tanımadığın biriyle kahve fotoğrafı gördün. Ne yaparsın?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Görür geçerim, soru sormam.",
+              "scores": {
+                "serbest_kus": 2,
+                "buz_kral": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "Beğenmem, ama profili biraz eviririm.",
+              "scores": {
+                "radarli": 2,
+                "film_seti": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Espirili, hafif bir yorum bırakırım; nabız ölçülür.",
+              "scores": {
+                "stratejist": 2,
+                "film_seti": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "İçimden 'tamam o zaman' der, yüzümü soğuturum.",
+              "scores": {
+                "buz_kral": 2,
+                "film_seti": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "text": "Tartışmadan sonra barışma stilin hangisi?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Bir süre susar, hava normale dönünce konuşurum.",
+              "scores": {
+                "buz_kral": 2,
+                "serbest_kus": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "Durumu netleştirmek için mesajlaşmayı başlatırım.",
+              "scores": {
+                "radarli": 2,
+                "stratejist": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Doğru anda, doğru cümleyle gelirim. Doğaçlama değil bu.",
+              "scores": {
+                "stratejist": 2,
+                "buz_kral": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "Özür, sesli mesaj, biraz da duygusal monolog.",
+              "scores": {
+                "film_seti": 2,
+                "radarli": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "text": "Sevgilin / hoşlandığın kişi arkadaşlarıyla gece çıkıyor. Sen?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Keyifli geçsin der, kendi planıma bakarım.",
+              "scores": {
+                "serbest_kus": 2,
+                "buz_kral": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "İyi eğlenceler yazarım, sonra bir 'neler yapıyorsunuz' bakarım.",
+              "scores": {
+                "radarli": 2,
+                "film_seti": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Sabah kahvesi ayarlarım; geceyi boğmam, ertesi günü alırırım.",
+              "scores": {
+                "stratejist": 2,
+                "serbest_kus": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "İçimde mini senaryo döner, uyumaya çalışırım.",
+              "scores": {
+                "film_seti": 2,
+                "radarli": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "text": "Mesajlaşma ritmin daha çok hangisi?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Geç dönerim, kısa yazarım, mesele yok.",
+              "scores": {
+                "buz_kral": 2,
+                "serbest_kus": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "Mavi tik, yazıyor... yazıyor... takibini iyi yaparım.",
+              "scores": {
+                "radarli": 2,
+                "stratejist": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Cevabı biraz bekletirim, tempo kaçmasın.",
+              "scores": {
+                "stratejist": 2,
+                "buz_kral": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "Uzun mesaj, emoji, sesli not; duygumu yazarım.",
+              "scores": {
+                "film_seti": 2,
+                "serbest_kus": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "text": "Kıskandığını fark ettiğinde bunu nasıl ele alırsın?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Üstüne gitmem, kendi kendime söner.",
+              "scores": {
+                "buz_kral": 2,
+                "serbest_kus": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "Dolaylı sorularla durumu netleştiririm.",
+              "scores": {
+                "radarli": 2,
+                "stratejist": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Şaka gibi söyleyip ciddi cevabı beklerim.",
+              "scores": {
+                "stratejist": 2,
+                "film_seti": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "Dürüstçe 'içim sıkıldı' derim, dramatize etmeden.",
+              "scores": {
+                "film_seti": 2,
+                "serbest_kus": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "text": "İlişkide en çok neye ihtiyaç duyarsın?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Sakinlik ve kişisel alan.",
+              "scores": {
+                "serbest_kus": 2,
+                "buz_kral": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "Netlik: ne durumdayız, onu bilmek.",
+              "scores": {
+                "radarli": 2,
+                "film_seti": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Güzel kurgulanmış anılar ve küçük sürprizler.",
+              "scores": {
+                "stratejist": 2,
+                "film_seti": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "Sıkı bağ, bol muhabbet, ortada evham kalmaması.",
+              "scores": {
+                "film_seti": 2,
+                "radarli": 1
+              }
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Bu kişi kıskançlığını çok iyi sakladığını sanıyor.",
+          "scaleId": "uyum4"
+        },
+        {
+          "id": "c2",
+          "text": "Mesaj biraz gecikince içeride mini bir dizi başlar.",
+          "scaleId": "uyum4"
+        },
+        {
+          "id": "c3",
+          "text": "Dışarıdan soğukkanlı durur, planda ise her şeyi hesaplar.",
+          "scaleId": "uyum4"
+        }
+      ]
+    },
+    {
+      "id": "grup-rolu",
+      "title": "Arkadaş Grubundaki Rolün",
+      "description": "Grubun organizatörü mü, kaos pilotu mu, yoksa kaybolan üyesi misin? Sekiz soruda rolün çıksın; arkadaşların da doğrulasın.",
+      "archetypes": [
+        {
+          "id": "org",
+          "name": "Organizatör",
+          "emoji": "📋",
+          "description": "Rezervasyon, konum pini ve 'geç kalan yazsın' mesajı senden çıkar. Grup sen olmasan da dağılmaz, ama sen olunca işler yürür."
+        },
+        {
+          "id": "kaos",
+          "name": "Kaos Pilotu",
+          "emoji": "🌪️",
+          "description": "Planı evirir, geceyi unutulur kılarsın. İyi ki varsın, bazen de 'yine mi sen' denir, haklılar."
+        },
+        {
+          "id": "terapist",
+          "name": "Grup Terapisti",
+          "emoji": "🫧",
+          "description": "Kavga bitiren, sır tutan, 'konuşun artık' diyen kişisin. Duygusal ilk yardım çantan hep açık."
+        },
+        {
+          "id": "esprituel",
+          "name": "Zamanlama Ustası",
+          "emoji": "😂",
+          "description": "Doğru anda doğru cümleyi bırakırsın. Grup sohbetinin ping sesi çoğu zaman sendendir."
+        },
+        {
+          "id": "kayip",
+          "name": "Kayıp Üye",
+          "emoji": "🌙",
+          "description": "Geç gelir, erken kaybolur, 'gelmiyorum'u son anda yazarsın. Sevilirsin, bulunman biraz zordur."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "text": "Cumartesi için plan yok. İlk mesajı kim atar?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Ben atarım: mekan, saat, kim geliyor.",
+              "scores": {
+                "org": 2,
+                "terapist": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "Ben atarım ama plan hemen sapar, sorun değil.",
+              "scores": {
+                "kaos": 2,
+                "esprituel": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Biri yazınca 'gelirim' der, detayı başkasına bırakırım.",
+              "scores": {
+                "kayip": 2,
+                "esprituel": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "Önce kimin morali bozuk ona bakar, ona göre ayarlar centlerim.",
+              "scores": {
+                "terapist": 2,
+                "org": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "text": "Grup sohbetinde 80 mesaj birikmiş. Sen?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Hepsini okur, karar mesajını özetlerim.",
+              "scores": {
+                "org": 2,
+                "terapist": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "Alttan bir meme bırakır, havayı çeviririm.",
+              "scores": {
+                "esprituel": 2,
+                "kaos": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Ertesi gün açarım, 'ne oldu ya' yazarım.",
+              "scores": {
+                "kayip": 2,
+                "kaos": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "Gerginlik varsa özelden ilgili kişiye yazarım.",
+              "scores": {
+                "terapist": 2,
+                "kayip": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "text": "Arkadaşın doğum günü yaklaşıyor. Rolün?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Sürpriz, pasta, kimin ne getireceği: tablo bende.",
+              "scores": {
+                "org": 2,
+                "terapist": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "En saçma, en akılda kalacak hediyeyi ya da şakayı hazırlarım.",
+              "scores": {
+                "kaos": 2,
+                "esprituel": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Güzel bir not yazar, evde kalmak istersem zorlamam.",
+              "scores": {
+                "kayip": 2,
+                "terapist": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "Kişiyi mutlu edecek küçük, doğru jesti düşünürüm.",
+              "scores": {
+                "terapist": 2,
+                "esprituel": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "text": "İki arkadaşın birbirine küsmüş. Sen devreye girer misin?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Ortak bir yemek ayarlarım, ortamı ben kurarım.",
+              "scores": {
+                "org": 2,
+                "terapist": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "Şakayla buzları eritmeye çalışırım.",
+              "scores": {
+                "esprituel": 2,
+                "kaos": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Karışmam, ikisi çözür.",
+              "scores": {
+                "kayip": 2
+              }
+            },
+            {
+              "id": "d",
+              "text": "İkisini ayrı ayrı dinler, köprü olurum.",
+              "scores": {
+                "terapist": 2,
+                "org": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "text": "Gece yarısı 'neredesiniz?' mesajı geldi. Cevabın?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Konum, tahmini varış, kim kaldı: raporu geçerim.",
+              "scores": {
+                "org": 2,
+                "kayip": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "Yanlış tramvay hikâyesiyle geliriz, normal.",
+              "scores": {
+                "kaos": 2,
+                "esprituel": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Zaten evdeyimdir ya da yeni uyanmışımdır.",
+              "scores": {
+                "kayip": 2,
+                "terapist": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "Komik bir sesli not bırakırım, 'geliyoruz' geçer.",
+              "scores": {
+                "esprituel": 2,
+                "kaos": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "text": "Grup içi iç şaka üretme hızın nasıl?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Şakayı ben başlatmam, arşivi ben tutarım.",
+              "scores": {
+                "org": 2,
+                "kayip": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "O gece çıkan şey ertesi gün efsane olur, genelde benden.",
+              "scores": {
+                "kaos": 2,
+                "esprituel": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Cümleyi ben yerleştiririm, kahkaha garantili.",
+              "scores": {
+                "esprituel": 2,
+                "kaos": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "Şaka kırıcıysa dur derim, çizgiyi korurum.",
+              "scores": {
+                "terapist": 2,
+                "org": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "text": "Herkes yorgun, plan dağılmak üzere. Sen?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "B planını çıkarırım: daha yakın, daha sakin.",
+              "scores": {
+                "org": 2,
+                "terapist": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "Dağılsak da bir son macera öneririm.",
+              "scores": {
+                "kaos": 2,
+                "esprituel": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Evine giden ilk kişi olabilirim, alınmaz kimse.",
+              "scores": {
+                "kayip": 2
+              }
+            },
+            {
+              "id": "d",
+              "text": "Kimin enerjiye ihtiyacı varsa ona göre ayarlarım.",
+              "scores": {
+                "terapist": 2,
+                "esprituel": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "text": "Arkadaşların seni bir cümleyle anlatsa, hangisini isterdin?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Bu grup bu insansız yürümez.",
+              "scores": {
+                "org": 2,
+                "terapist": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "Sıkılmamıza asla izin vermez.",
+              "scores": {
+                "kaos": 2,
+                "esprituel": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Az görünür, özlenir.",
+              "scores": {
+                "kayip": 2,
+                "esprituel": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "İçimizi dökünce bizi toparlar.",
+              "scores": {
+                "terapist": 2,
+                "org": 1
+              }
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Grup planını çoğu zaman bu kişi ayakta tutar.",
+          "scaleId": "uyum4"
+        },
+        {
+          "id": "c2",
+          "text": "Bu kişi gecenin en beklenmedik anını çıkarır.",
+          "scaleId": "uyum4"
+        },
+        {
+          "id": "c3",
+          "text": "Dert anlatınca önce bu kişiyi ararız.",
+          "scaleId": "uyum4"
+        }
+      ]
+    },
+    {
+      "id": "kriz-ani",
+      "title": "Kriz Anı Testi",
+      "description": "Plan bozulunca, deadline sıkışınca veya evdeki küçük felakette kimsin? Sekiz soruda kriz typo'n çıksın.",
+      "archetypes": [
+        {
+          "id": "kaptan",
+          "name": "Sakin Kaptan",
+          "emoji": "🧭",
+          "description": "Sesini alçaltır, adımları sıralarsın. Panik bulaşıcıysa sakinlik de öyle; sen ikincisini yayarsın."
+        },
+        {
+          "id": "panik",
+          "name": "Kırmızı Alarm",
+          "emoji": "🚨",
+          "description": "İlk on saniye kaos, sonraki on dakika çözüm. Önce 'bittik' dersin, sonra işi bitirirsin."
+        },
+        {
+          "id": "mizah",
+          "name": "Mizah Kalkanı",
+          "emoji": "🛡️",
+          "description": "Felaketi önce espriye çevirirsin. Ortam çözülünce asıl işe geçersin; bazen de espri işin kendisi olur."
+        },
+        {
+          "id": "plan_b",
+          "name": "B Planı",
+          "emoji": "🗂️",
+          "description": "A planı çökmeden B'yi cebinde taşırısın. Çanta, şarj, yedek rota: sessizce hazırlıklısın."
+        },
+        {
+          "id": "gozlemci",
+          "name": "Önce İzleyen",
+          "emoji": "👀",
+          "description": "İlk hamleyi başkasına bırakır, sahneyi okursun. Geç girersin ama genelde doğru yerden girersin."
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "text": "Toplu taşımada son duraktan bir durak önce indiniz. İlk cümlein?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Tamam, bir sonraki aracı ve yürüyüş süresini hesaplayalım.",
+              "scores": {
+                "kaptan": 2,
+                "plan_b": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "Bittik. Neredeyiz şu an, kim bilir.",
+              "scores": {
+                "panik": 2,
+                "mizah": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Bu da bir hikâye, en azından yürürüz.",
+              "scores": {
+                "mizah": 2,
+                "gozlemci": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "Haritayı açmadan önce durur, ne olduğunu anlarım.",
+              "scores": {
+                "gozlemci": 2,
+                "kaptan": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "text": "Önemli bir işin teslimine 3 saat kaldı, daha bitmedi. Sen?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Listeyi böler, sırayla kapatırım.",
+              "scores": {
+                "kaptan": 2,
+                "plan_b": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "Bir tur panik, sonra kulaklık, sonra bitiririm.",
+              "scores": {
+                "panik": 2,
+                "kaptan": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Durumu espriyle kabul eder, en kritik parçaya odaklanırım.",
+              "scores": {
+                "mizah": 2,
+                "kaptan": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "Yedek taslağım zaten vardır, onu büyütürüm.",
+              "scores": {
+                "plan_b": 2,
+                "gozlemci": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "text": "Evde küçük bir su sızıntısı fark ettin. Tepkin?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Vana, havlu, kimin aranacağı: sırayla.",
+              "scores": {
+                "kaptan": 2,
+                "plan_b": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "Önce 'ev bitti' der, sonra vanayı ararım.",
+              "scores": {
+                "panik": 2,
+                "mizah": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Fotoğrafını atar, 'yeni havuz' der, sonra işe koyulurum.",
+              "scores": {
+                "mizah": 2,
+                "kaptan": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "Önce izlerim: nereden geliyor, büyüyor mu.",
+              "scores": {
+                "gozlemci": 2,
+                "plan_b": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "text": "Arkadaş grubu restoran rezervasyonunu kaçırmış. Sen ne yaparsın?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "İki yakın alternatif söyleyip grubu yönlendiririm.",
+              "scores": {
+                "kaptan": 2,
+                "plan_b": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "Kısa bir 'olamaz' yaşar, sonra telefona sarılırım.",
+              "scores": {
+                "panik": 2
+              }
+            },
+            {
+              "id": "c",
+              "text": "Bu gece zaten efsane olacak der, sokakta çözüm ararım.",
+              "scores": {
+                "mizah": 2
+              }
+            },
+            {
+              "id": "d",
+              "text": "Yedek mekân listem notlarımda durur.",
+              "scores": {
+                "plan_b": 2,
+                "kaptan": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "text": "Sunum sırasında slayt açılmadı. O an?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Konuşmaya devam eder, slaytsız anlatırım.",
+              "scores": {
+                "kaptan": 2,
+                "mizah": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "İçimde alarm çalar, dışarıdan 'bir saniye' derim.",
+              "scores": {
+                "panik": 2,
+                "gozlemci": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Tek cümlelik şakayla zaman alır, dosyayı açarım.",
+              "scores": {
+                "mizah": 2,
+                "kaptan": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "PDF yedeği cebimde olur, onu açarım.",
+              "scores": {
+                "plan_b": 2,
+                "kaptan": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "text": "Telefonun şarjı %3, dışarıdasın, önemli bir çağrı bekleniyor.",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Tasarruf modu, gerekli kişiyi hemen ararım.",
+              "scores": {
+                "kaptan": 2,
+                "plan_b": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "İçimden 'tabii ki bugün' der, prize hücum ederim.",
+              "scores": {
+                "panik": 2,
+                "mizah": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Durumu hikâyeye çevirir, powerbank avına çıkarım.",
+              "scores": {
+                "mizah": 2,
+                "gozlemci": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "Mini şarj aleti zaten çantamdadır.",
+              "scores": {
+                "plan_b": 2,
+                "gozlemci": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "text": "Ekipte biri hata yaptı, zaman dar. Sen nasıl yaklaşırsın?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Suç aramam, 'şimdi şunu yapalım' derim.",
+              "scores": {
+                "kaptan": 2
+              }
+            },
+            {
+              "id": "b",
+              "text": "İlk tepkim sert çıkar, sonra yumuşar, çözerim.",
+              "scores": {
+                "panik": 2,
+                "kaptan": 1
+              }
+            },
+            {
+              "id": "c",
+              "text": "Gerginliği şakayla indirir, işe dönerim.",
+              "scores": {
+                "mizah": 2,
+                "kaptan": 1
+              }
+            },
+            {
+              "id": "d",
+              "text": "Bir süre dinlerim, sonra net bir öneriyle girerim.",
+              "scores": {
+                "gozlemci": 2,
+                "plan_b": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "text": "Kriz bittikten sonra en çok ne yaparsın?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Kısa bir özet çıkarırım: bir daha olmasın.",
+              "scores": {
+                "kaptan": 2,
+                "plan_b": 1
+              }
+            },
+            {
+              "id": "b",
+              "text": "Bir süre 'çok zor geçti' modunda kalır, sonra normalime dönerim.",
+              "scores": {
+                "panik": 2
+              }
+            },
+            {
+              "id": "c",
+              "text": "Olurunu anlatılacak hikâyeye çeviririm.",
+              "scores": {
+                "mizah": 2
+              }
+            },
+            {
+              "id": "d",
+              "text": "Sessizce not alırım, bir dahaki çantayı güncellerim.",
+              "scores": {
+                "plan_b": 2,
+                "gozlemci": 1
+              }
+            }
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "text": "İşler bozulunca bu kişi ortalığı toparlayan kişidir.",
+          "scaleId": "uyum4"
+        },
+        {
+          "id": "c2",
+          "text": "Bu kişi önce panikler, sonra işi bitirir.",
+          "scaleId": "uyum4"
+        },
+        {
+          "id": "c3",
+          "text": "Bu kişinin bir B planı hep vardır.",
+          "scaleId": "uyum4"
+        }
+      ]
+    }
+  ]
+}

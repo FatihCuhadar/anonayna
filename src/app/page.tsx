@@ -6,7 +6,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
   return (
     <ThemePicker
       initial={tema}
-      themes={THEMES.map(({ id, title, description, placeholder }) => ({ id, title, description, placeholder }))}
+      themes={THEMES.map(({ id, title, description }) => ({ id, title, description }))}
     />
   );
 }

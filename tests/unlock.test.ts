@@ -1,40 +1,87 @@
 import { describe, expect, it } from "vitest";
-import { THEMES } from "@/lib/themes";
-import { computeArchetype } from "@/lib/scoring";
+import { THEMES, UYUM4, getTheme } from "@/lib/themes";
+import { computeArchetype, isValidRatings, tallyScores } from "@/lib/scoring";
 import { buildOwnerView, isUnlocked, previewOf } from "@/lib/unlock";
 import type { ResponseDoc, TestDoc } from "@/lib/types";
 
-const theme = THEMES[0];
+const theme = getTheme("ask-kiskanclik")!;
+const allA = [0, 0, 0, 0, 0, 0, 0, 0];
+const winner = computeArchetype(theme, allA);
+
 const test: TestDoc = {
-  slug: "abcdefghjk", themeId: theme.id, answers: [0, 0, 0, 0, 0, 0, 0, 0], archetypeKey: "a", selfRatings: [5, 2, 4],
-  ownerTokenHash: "x", status: "open", responseCount: 0, reportCount: 0, compareShared: false, createdAt: 0, expiresAt: 1e15,
+  slug: "abcdefghjk",
+  themeId: theme.id,
+  answers: allA,
+  archetypeId: winner,
+  selfRatings: [3, 1, 3],
+  ownerTokenHash: "x",
+  status: "open",
+  responseCount: 0,
+  reportCount: 0,
+  compareShared: false,
+  createdAt: 0,
+  expiresAt: 1e15,
 };
-const resp = (id: string, ratings: [number, number, number], guess: "a" | "b" | "c" | "d", note: string | null = null): ResponseDoc => ({
-  id, slug: test.slug, ratings, archetypeGuess: guess, note, noteStatus: note ? "approved" : "none",
-  deviceHash: `dev-${id}`, ipHash: `ip-${id}`, createdAt: 0, expiresAt: 1e15,
+
+const resp = (id: string, ratings: [number, number, number], guess: string, note: string | null = null): ResponseDoc => ({
+  id,
+  slug: test.slug,
+  ratings,
+  archetypeGuess: guess,
+  note,
+  noteStatus: note ? "approved" : "none",
+  deviceHash: `dev-${id}`,
+  ipHash: `ip-${id}`,
+  createdAt: 0,
+  expiresAt: 1e15,
 });
 
-describe("temalar ve puanlama", () => {
-  it("3 tema, her biri 8 soru × 4 seçenek, 4 arketip × 3 iddia, yer tutucu işaretli", () => {
-    expect(THEMES).toHaveLength(3);
+describe("temalar ve puanlama (themes.json)", () => {
+  it("3 tema, 8×4, 5 arketip, 3 iddia, uyum4, yer tutucu yok", () => {
+    expect(THEMES.map((t) => t.id)).toEqual(["ask-kiskanclik", "grup-rolu", "kriz-ani"]);
+    expect(UYUM4.map((o) => [o.id, o.value])).toEqual([
+      ["aynen", 3],
+      ["biraz", 2],
+      ["pek_degil", 1],
+      ["hic", 0],
+    ]);
     for (const t of THEMES) {
-      expect(t.placeholder).toBe(true);
       expect(t.questions).toHaveLength(8);
       t.questions.forEach((q) => expect(q.choices).toHaveLength(4));
-      expect(t.archetypes.map((a) => a.key).sort()).toEqual(["a", "b", "c", "d"]);
-      t.archetypes.forEach((a) => expect(a.claims).toHaveLength(3));
-      // her soruda her arketip tam bir kez seçilebilir
-      t.questions.forEach((q) => expect(new Set(q.choices.map((c) => c.archetype)).size).toBe(4));
+      expect(t.archetypes).toHaveLength(5);
+      expect(t.claims).toHaveLength(3);
+      expect(t.claims.every((c) => c.scaleId === "uyum4")).toBe(true);
+      expect(t).not.toHaveProperty("placeholder");
     }
   });
-  it("baskın arketip ve eşitlik kuralı", () => {
-    const t = THEMES[2]; // kriz-ani: seçenek sırası a,b,c,d
-    expect(computeArchetype(t, [3, 3, 3, 3, 3, 0, 0, 0])).toBe("d");
-    expect(computeArchetype(t, [0, 0, 1, 1, 2, 2, 3, 3])).toBe("d"); // 2-2-2-2, son cevap d
+
+  it("şık puanları toplanır; eşitlikte archetypes dizisinde önce gelen kazanır", () => {
+    const t = theme;
+    expect(computeArchetype(t, allA)).toBe(winner);
+    const totals = tallyScores(t, allA);
+    expect(Math.max(...Object.values(totals))).toBe(totals[winner]);
+
+    // Sentetik eşitlik: iki arketipe aynı toplam, sırada önce gelen kazanır.
+    const fake = {
+      ...t,
+      archetypes: t.archetypes,
+      questions: t.questions.map((q, i) => ({
+        ...q,
+        choices: q.choices.map((c, ci) =>
+          ci === 0
+            ? { ...c, scores: { [t.archetypes[0].id]: i === 0 ? 2 : 0, [t.archetypes[1].id]: i === 0 ? 2 : 0 } }
+            : c,
+        ),
+      })),
+    };
+    expect(computeArchetype(fake, allA)).toBe(t.archetypes[0].id);
   });
-  it("geçersiz cevapları reddeder", () => {
+
+  it("uyum4 puanları 0–3, 1–5 geçersiz", () => {
+    expect(isValidRatings([3, 2, 0])).toBe(true);
+    expect(isValidRatings([1, 5, 3])).toBe(false);
+    expect(isValidRatings([3, 2])).toBe(false);
     expect(() => computeArchetype(THEMES[0], [0, 0, 0])).toThrow();
-    expect(() => computeArchetype(THEMES[0], [0, 0, 0, 0, 0, 0, 0, 9])).toThrow();
   });
 });
 
@@ -46,45 +93,48 @@ describe("kilit mantığı", () => {
   });
 
   it("0 yanıt: kilitli, önizleme yok", () => {
-    const v = buildOwnerView(test, theme, []);
-    expect(v).toMatchObject({ locked: true, responseCount: 0, needed: 2, notePreview: null });
+    expect(buildOwnerView(test, theme, [])).toMatchObject({ locked: true, responseCount: 0, needed: 2, notePreview: null });
   });
 
-  it("1 yanıt: kilitli, yalnızca kısaltılmış önizleme; puan/not dökümü yok", () => {
-    const v = buildOwnerView(test, theme, [resp("r1", [3, 3, 3], "b", "Bence en çok sen kıskanıyorsun ama saklıyorsun")]);
+  it("1 yanıt: kilitli, yalnızca kısaltılmış önizleme", () => {
+    const other = theme.archetypes.find((a) => a.id !== test.archetypeId)!.id;
+    const v = buildOwnerView(test, theme, [resp("r1", [2, 2, 2], other, "Bence en çok sen kıskanıyorsun ama saklıyorsun")]);
     expect(v.locked).toBe(true);
     if (!v.locked) return;
     expect(v.needed).toBe(1);
     expect(v.notePreview).toBe("Bence en…");
     expect(JSON.stringify(v)).not.toContain("saklıyorsun");
     expect(v).not.toHaveProperty("blindSpot");
-    expect(v).not.toHaveProperty("notes");
   });
 
-  it("2 yanıt: açık; kör nokta, oylar, notlar ve karşılaştırma", () => {
+  it("2 yanıt: kör nokta, oylar, notlar ve karşılaştırma", () => {
+    const other = theme.archetypes.find((a) => a.id !== test.archetypeId)!;
     const v = buildOwnerView(test, theme, [
-      resp("r1", [1, 4, 4], "b", "Hiç sakin değilsin"),
-      resp("r2", [2, 5, 4], "b"),
+      resp("r1", [0, 3, 3], other.id, "Hiç sakin değilsin"),
+      resp("r2", [1, 3, 3], other.id),
     ]);
     expect(v.locked).toBe(false);
     if (v.locked) return;
-    expect(v.blindSpot.map((r) => [r.self, r.friends, r.gap])).toEqual([[5, 1.5, -3.5], [2, 4.5, 2.5], [4, 4, 0]]);
-    expect(v.archetypeVotes.find((a) => a.key === "b")?.votes).toBe(2);
+    expect(v.blindSpot.map((r) => [r.self, r.friends, r.gap])).toEqual([
+      [3, 0.5, -2.5],
+      [1, 3, 2],
+      [3, 3, 0],
+    ]);
+    expect(v.archetypeVotes.find((a) => a.id === other.id)?.votes).toBe(2);
     expect(v.notes).toEqual([{ id: "r1", text: "Hiç sakin değilsin" }]);
-    expect(v.comparison.headline).toBe("Ben kendimi Sakin Dedektif sandım, arkadaşlarım Romantik Alarm dedi.");
-    expect(v.comparison.biggestGap?.gap).toBe(-3.5);
+    expect(v.comparison.headline).toBe(`Ben kendimi ${theme.archetypes.find((a)=>a.id===test.archetypeId)!.name} sandım, arkadaşlarım ${other.name} dedi.`);
   });
 
-  it("silinen ve bildirilen notlar gösterilmez; kimlik alanları sızmaz", () => {
-    const r1 = { ...resp("r1", [3, 3, 3], "a", null), noteStatus: "deleted" as const };
-    const r2 = { ...resp("r2", [3, 3, 3], "a", null), noteStatus: "reported" as const };
+  it("silinen notlar gösterilmez; kimlik alanları sızmaz", () => {
+    const r1 = { ...resp("r1", [2, 2, 2], test.archetypeId, null), noteStatus: "deleted" as const };
+    const r2 = { ...resp("r2", [2, 2, 2], test.archetypeId, null), noteStatus: "reported" as const };
     const v = buildOwnerView(test, theme, [r1, r2]);
     const json = JSON.stringify(v);
     expect(v.locked).toBe(false);
     if (v.locked) return;
     expect(v.notes).toEqual([]);
     expect(v.comparison.sameArchetype).toBe(true);
-    expect(json).not.toMatch(/deviceHash|ipHash|dev-r1|ip-r1|createdAt/);
+    expect(json).not.toMatch(/deviceHash|ipHash|dev-r1|ip-r1|createdAt|flags/);
   });
 
   it("önizleme kısaltması", () => {

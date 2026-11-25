@@ -2,13 +2,13 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { PRODUCT_NAME } from "@/lib/config";
 import { isAgeConfirmed, myTests, setAgeConfirmed } from "@/lib/client";
 
 interface ThemeSummary {
   id: string;
   title: string;
   description: string;
-  placeholder: boolean;
 }
 
 export function ThemePicker({ themes, initial }: { themes: ThemeSummary[]; initial?: string }) {
@@ -49,11 +49,6 @@ export function ThemePicker({ themes, initial }: { themes: ThemeSummary[]; initi
           data-theme={t.id}
         >
           <strong>{t.title}</strong>
-          {t.placeholder && (
-            <span className="badge" style={{ marginLeft: 8 }}>
-              Örnek içerik
-            </span>
-          )}
           <div className="muted small" style={{ marginTop: 4 }}>
             {t.description}
           </div>
@@ -84,7 +79,8 @@ export function ThemePicker({ themes, initial }: { themes: ThemeSummary[]; initi
       )}
 
       <p className="small muted" style={{ marginTop: 18 }}>
-        Kayıt yok. Telefon, konum ya da gerçek isim istemiyoruz. Kim yazdı bilgisi kimseye gösterilmez ve satılmaz.
+        Kayıt yok. Telefon, konum ya da gerçek isim istemiyoruz. Kim yazdı bilgisi kimseye gösterilmez ve satılmaz. {PRODUCT_NAME}{" "}
+        şimdilik ücretsiz.
       </p>
     </div>
   );

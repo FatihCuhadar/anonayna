@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// AnonAyna: istemciler Firestore'a DOĞRUDAN erişemez.
+// Aynan: istemciler Firestore'a DOĞRUDAN erişemez.
 // Tüm okuma/yazma sunucu tarafında (firebase-admin, kurallardan muaf) şu kontrollerle yapılır:
 //   - owner_token hash doğrulaması, 18+ beyanı, kural tabanlı moderasyon (+ opsiyonel LLM),
 //   - IP/cihaz hash'i ile rate limit, cihaz başına tek yanıt, link dondurma.

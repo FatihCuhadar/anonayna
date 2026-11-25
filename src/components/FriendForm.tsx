@@ -106,13 +106,13 @@ export function FriendForm({ test }: { test: PublicTest }) {
             <h2>Sence o aslında hangisi?</h2>
             {test.options.map((o) => (
               <button
-                key={o.key}
+                key={o.id}
                 type="button"
-                className={`option ${guess === o.key ? "selected" : ""}`}
-                onClick={() => setGuess(o.key)}
-                data-guess={o.key}
+                className={`option ${guess === o.id ? "selected" : ""}`}
+                onClick={() => setGuess(o.id)}
+                data-guess={o.id}
               >
-                {o.name}
+                {o.emoji ? `${o.emoji} ${o.name}` : o.name}
               </button>
             ))}
           </div>

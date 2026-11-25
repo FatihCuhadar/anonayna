@@ -5,10 +5,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: "AnonAyna — Kendini nasıl görüyorsun?",
-  description: "90 saniyelik test çöz, arkadaşların seni anonim puanlasın. Kör noktanı keşfet.",
-  applicationName: "AnonAyna",
-  appleWebApp: { capable: true, title: "AnonAyna", statusBarStyle: "black-translucent" },
+  title: "Aynan — senin ayna'n",
+  description: "Aynan: 90 saniyelik test çöz, arkadaşların seni anonim puanlasın. Kör noktanı keşfet.",
+  applicationName: "Aynan",
+  appleWebApp: { capable: true, title: "Aynan", statusBarStyle: "black-translucent" },
   icons: { icon: "/pwa-icon/192", apple: "/pwa-icon/192" },
 };
 
@@ -24,15 +24,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <main className="wrap">
           <div className="brand">
-            <Link href="/">AnonAyna</Link>
-            <span>18+ · kayıt yok</span>
+            <Link href="/">Aynan</Link>
+            <span>senin ayna&apos;n · 18+</span>
           </div>
           {children}
         </main>
         <footer className="foot">
           <Link href="/kvkk">KVKK Aydınlatma</Link>·<Link href="/kosullar">Kullanım Koşulları</Link>·
           <Link href="/sikayet">Şikayet (5651)</Link>
-          <p>Kim yazdı asla gösterilmez ve satılmaz. Sahte mesaj yoktur. Veriler 30 gün sonra silinir.</p>
+          <p>Kim yazdı asla gösterilmez ve satılmaz. Sahte mesaj yoktur. Veriler 14 gün sonra silinir.</p>
         </footer>
         <RegisterSW />
       </body>

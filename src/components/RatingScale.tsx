@@ -1,26 +1,25 @@
 "use client";
+import { UYUM4 } from "@/lib/themes";
 
 export function RatingScale({ value, onChange, name }: { value: number | null; onChange: (v: number) => void; name: string }) {
   return (
     <div>
       <div className="scale" role="radiogroup" aria-label={name}>
-        {[1, 2, 3, 4, 5].map((n) => (
+        {UYUM4.map((o) => (
           <button
-            key={n}
+            key={o.id}
             type="button"
             role="radio"
-            aria-checked={value === n}
-            className={value === n ? "on" : ""}
-            onClick={() => onChange(n)}
-            data-rating={n}
+            aria-checked={value === o.value}
+            aria-label={o.label}
+            className={value === o.value ? "on" : ""}
+            onClick={() => onChange(o.value)}
+            data-rating={o.value}
+            data-scale={o.id}
           >
-            {n}
+            {o.short}
           </button>
         ))}
-      </div>
-      <div className="scale-labels">
-        <span>Hiç değil</span>
-        <span>Tamamen</span>
       </div>
     </div>
   );

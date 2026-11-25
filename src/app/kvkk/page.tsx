@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "KVKK Aydınlatma Metni — AnonAyna" };
+export const metadata: Metadata = { title: "KVKK Aydınlatma Metni — Aynan" };
 
 export default function Kvkk() {
   return (
@@ -29,7 +29,7 @@ export default function Kvkk() {
       </p>
       <h2>Saklama süresi</h2>
       <p>
-        Testler, yanıtlar, notlar ve kullanım kayıtları 30 gün sonra otomatik silinir. Test sahibi istediği an
+        Testler, yanıtlar, notlar ve kullanım kayıtları 14 gün sonra otomatik silinir. Test sahibi istediği an
         &quot;Testi ve tüm notları sil&quot; ile hepsini silebilir. Şikayet kayıtları yasal süre boyunca ayrı tutulur.
       </p>
       <h2>Aktarım</h2>

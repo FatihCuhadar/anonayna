@@ -1,10 +1,10 @@
 import { getLlmModerator } from "./llm";
-import { messageFor, moderateByRules, type ModerationResult } from "./rules";
+import { userMessage, moderateByRules, type ModerationResult } from "./rules";
 
-export type { ModerationReason, ModerationResult } from "./rules";
-export { moderateByRules } from "./rules";
+export type { ModerationFlag, ModerationReason, ModerationResult } from "./rules";
+export { moderateByRules, userMessage } from "./rules";
 
-/** Not gösterilmeden önce: 1) kurallar 2) (etkinse) LLM. Belirsizlik ve hata → ret. */
+/** Not gösterilmeden önce: 1) kurallar (her zaman) 2) (etkin ve anahtar varsa) LLM. */
 export async function moderateNote(text: string): Promise<ModerationResult> {
   const rules = moderateByRules(text);
   if (!rules.allowed || !text.trim()) return rules;
@@ -13,8 +13,8 @@ export async function moderateNote(text: string): Promise<ModerationResult> {
   try {
     const { verdict } = await llm.classify(text.trim());
     if (verdict === "allow") return rules;
-    return { allowed: false, reasons: ["llm_rejected"], message: messageFor(["llm_rejected"]) };
+    return { allowed: false, reasons: ["llm_rejected"], flags: rules.flags, message: userMessage(["llm_rejected"]) };
   } catch {
-    return { allowed: false, reasons: ["llm_unavailable"], message: messageFor(["llm_unavailable"]) };
+    return { allowed: false, reasons: ["llm_unavailable"], flags: rules.flags, message: userMessage(["llm_unavailable"]) };
   }
 }

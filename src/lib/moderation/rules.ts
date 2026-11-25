@@ -1,37 +1,55 @@
-import { NOTE_MAX_LENGTH } from "../config";
+import { NOTE_MAX_LENGTH, REJECT_NOTE_MESSAGE } from "../config";
 import { compact, fold, lowerTr, tokens } from "./normalize";
 
 export type ModerationReason =
   | "too_long"
   | "profanity"
-  | "insult"
+  | "identity_attack"
   | "threat"
   | "phone"
   | "email"
+  | "iban"
   | "link"
   | "social_handle"
   | "name"
   | "dox"
+  | "tckn"
   | "llm_rejected"
   | "llm_unavailable";
+
+export type ModerationFlag = "mild_insult";
 
 export interface ModerationResult {
   allowed: boolean;
   reasons: ModerationReason[];
-  /** Kullanıcıya gösterilecek Türkçe açıklama (reddedildiyse). */
+  flags: ModerationFlag[];
+  /** Kullanıcıya gösterilecek metin. İçerik redlerinde yalnızca genel mesaj; eşleşen veri yok. */
   message: string | null;
 }
 
-/* Ayırıcı ve leetspeak'e dayanıklı (compact) aranan kökler. Tekrarlanan harfler teklenmiş halde yazılır. */
+/* Ayırıcı ve leetspeak'e dayanıklı (compact) küfür kökleri. Tekrarlanan harfler teklenmiş halde. */
 const PROFANITY_COMPACT = [
   "orospu", "siktir", "sikerim", "sikeyim", "siktim", "yarak", "pezevenk", "aminakoy", "aminakoyim",
-  "aminako", "amcik", "kahpe", "ibne", "gavat", "kaltak", "surtuk", "yavsak", "serefsiz", "gotveren", "pust",
+  "aminako", "amcik", "kahpe", "gavat", "kaltak", "surtuk", "yavsak", "serefsiz", "gotveren", "pust",
 ];
-/* Yalnızca tam sözcük olarak (Türkçe küçük harf, diyakritik korunarak) — "sık" ile "sik" karışmasın diye. */
 const PROFANITY_TOKENS = ["amk", "aq", "amq", "oç", "oc", "piç", "göt", "sik", "sikik", "sikko", "mk"];
-const INSULT_TOKENS = [
-  "aptal", "salak", "ahmak", "gerizekalı", "gerizekali", "beyinsiz", "ezik", "şişko", "şisko", "dangalak",
-  "çirkin", "çirkinsin", "aptalsın", "salaksın", "rezil", "zavallı", "öküz",
+
+/* Kimlik hedefli açık hakaret kökleri (compact) ve grup + saldırı kalıbı. */
+const IDENTITY_SLURS_COMPACT = ["ibne"];
+const IDENTITY_TOKEN_SLURS = ["ibne", "oç", "oc"];
+
+const IDENTITY_GROUPS = [
+  "suriyeli", "multeci", "ermeni", "yahudi", "kurt", "alevi", "sunni", "rum", "pomak", "cingene", "roman",
+  "mecusi", "hiristiyan", "musevi", "ateist", "lgbt", "gey", "lezbiyen", "trans", "homoseksuel",
+];
+const IDENTITY_ATTACK_VERBS = [
+  "defol", "kovulsun", "olsun", "pis", "kirli", "asagilik", "insan degil", "it", "kopek",
+];
+
+/* Hafif sözler: YAYINLANIR, yalnızca işaretlenir. */
+const MILD_INSULT_TOKENS = [
+  "salak", "aptal", "ahmak", "gerizekalı", "gerizekali", "dangalak", "ezik", "aptalsın", "salaksın",
+  "budala", "gerizekalisin", "aptalsin", "salaksin",
 ];
 
 const THREAT_PATTERNS = [
@@ -42,19 +60,21 @@ const THREAT_PATTERNS = [
 
 const DOX_PATTERNS = [
   /adres/, /sokak/, /mahalle/, /apartman/, /daire no/, /oturdugu/, /oturuyor/, /evi nerede/, /okulu/, /sinifi/,
-  /isyeri/, /calistigi/, /ifsa/, /ciplak/, /\bnude/, /sifres/, /tc no/, /kimlik no/, /plakasi/,
+  /isyeri/, /calistigi/, /ifsa/, /ciplak/, /\bnude/, /sifres/, /kimlik no/, /plakasi/,
 ];
 
-const SOCIAL_KEYWORDS = /\b(insta|instagram|ig|snap|snapchat|telegram|tg|whatsapp|wp|tiktok|discord|twitter|facebook|fb)\b/;
 const EMAIL_RE = /[^\s@]+@[^\s@]+\.[^\s@]{2,}/;
 const EMAIL_HINT_RE = /\b(gmail|hotmail|outlook|yahoo|icloud|yandex)\b|\[at\]|\(at\)/;
+/** Karar metnindeki telefon kalıbı. Ayırıcıları silinmiş halde de aynı kalıp uygulanır. */
+const PHONE_RE = /(?:\+90|0)\s*5\d{2}\s*\d{3}\s*\d{2}\s*\d{2}/;
+const IBAN_RE = /\bTR\s*\d{2}\s*(?:\d{4}\s*){5}\d{2}\b/i;
+const TCKN_RE = /\b[1-9]\d{10}\b/;
+const SOCIAL_URL_RE = /(?:https?:\/\/)?(?:www\.)?(?:instagram\.com|t\.me|wa\.me|tiktok\.com)\/[^\s]*/i;
 const URL_RE = /(https?:\/\/|www\.)|\b[a-z0-9-]+\.(com|net|org|tr|io|app|me|co|link|ly)\b/i;
-const HANDLE_RE = /(^|\s)@[a-z0-9_.]{2,}/i;
-const DIGIT_RUN_RE = /\+?\d[\d\s().-]{6,}\d/g;
-const TC_RE = /\b[1-9]\d{10}\b/;
+const HANDLE_RE = /(^|[^\w])@[a-z0-9_.]{2,}/i;
+const SOCIAL_KEYWORDS = /\b(insta|instagram|ig|snap|snapchat|telegram|tg|whatsapp|wp|tiktok|discord|twitter|facebook|fb)\b/;
 const PLATE_RE = /\b(0[1-9]|[1-7]\d|8[01])\s?[a-zçğıöşü]{1,3}\s?\d{2,4}\b/i;
 
-/* Sık Türkçe adlar (ASCII'ye katlanmış). Gündelik sözcükle çakışanlar (Can, Deniz, Umut, Sevgi, Derya, Yağmur...) bilinçli olarak yok. */
 const COMMON_NAMES = new Set([
   "ahmet", "mehmet", "mustafa", "ali", "huseyin", "hasan", "ibrahim", "ismail", "osman", "yusuf", "murat", "omer",
   "ramazan", "halil", "suleyman", "abdullah", "mahmut", "recep", "fatih", "emre", "burak", "kemal", "serkan",
@@ -76,43 +96,41 @@ function looksLikeName(token: string): boolean {
   for (const name of COMMON_NAMES) {
     if (!t.startsWith(name)) continue;
     const rest = t.slice(name.length);
-    if (rest === "") return true;
-    if (name.length >= 4 && NAME_SUFFIXES.includes(rest)) return true;
+    if (rest === "" || (name.length >= 4 && NAME_SUFFIXES.includes(rest))) return true;
   }
   return false;
 }
 
 function hasPhone(text: string): boolean {
-  const runs = text.match(DIGIT_RUN_RE) ?? [];
-  return runs.some((r) => r.replace(/\D/g, "").length >= 10);
+  if (PHONE_RE.test(text)) return true;
+  const compactDigits = text.replace(/[().\-\s]/g, "");
+  return PHONE_RE.test(compactDigits);
 }
 
-const MESSAGES: Record<ModerationReason, string> = {
-  too_long: `Not en fazla ${NOTE_MAX_LENGTH} karakter olabilir.`,
-  profanity: "Notunda küfür var. AnonAyna'da kırıcı notlar yayınlanmaz.",
-  insult: "Notunda hakaret var. Eleştiri olabilir ama aşağılama yayınlanmaz.",
-  threat: "Tehdit içeren notlar kabul edilmez.",
-  phone: "Telefon numarası paylaşılamaz.",
-  email: "E-posta adresi paylaşılamaz.",
-  link: "Link paylaşılamaz.",
-  social_handle: "Sosyal medya hesabı paylaşılamaz.",
-  name: "Notta kimsenin adını yazma. İsim geçen notlar yayınlanmaz.",
-  dox: "Adres, okul, kimlik veya özel bilgi ifşası içeren notlar yayınlanmaz.",
-  llm_rejected: "Notun güvenlik kontrolünden geçmedi. Daha nazik ve kişisel bilgi içermeyen bir not dene.",
-  llm_unavailable: "Not kontrol servisine şu an ulaşılamıyor. Notsuz gönderebilir ya da biraz sonra deneyebilirsin.",
-};
+function hasIdentityAttack(folded: string, comp: string, toks: string[]): boolean {
+  if (IDENTITY_TOKEN_SLURS.some((s) => toks.includes(s)) || IDENTITY_SLURS_COMPACT.some((s) => s.length > 3 && comp.includes(s))) {
+    return true;
+  }
+  // Grup adı + saldırı sözü yan yana veya aynı notta hakaret niyeti.
+  const hasGroup = IDENTITY_GROUPS.some((g) => folded.includes(g) || toks.includes(g));
+  if (!hasGroup) return false;
+  return IDENTITY_ATTACK_VERBS.some((v) => folded.includes(v)) || toks.some((t) => MILD_INSULT_TOKENS.includes(t));
+}
 
-/** En fazla iki farklı nedeni tek mesajda birleştirir. */
-export function messageFor(reasons: ModerationReason[]): string | null {
+export function userMessage(reasons: ModerationReason[]): string | null {
   if (!reasons.length) return null;
-  return [...new Set(reasons.map((r) => MESSAGES[r]))].slice(0, 2).join(" ");
+  if (reasons.length === 1 && reasons[0] === "too_long") {
+    return `Not en fazla ${NOTE_MAX_LENGTH} karakter olabilir.`;
+  }
+  return REJECT_NOTE_MESSAGE;
 }
 
-/** Kural tabanlı moderasyon. Belirsiz durumda reddeder (fail-closed). */
+/** Kural tabanlı moderasyon. LLM kapalıyken veya 429'da da her zaman çalışır. Belirsizlikte ret. */
 export function moderateByRules(raw: string): ModerationResult {
   const text = raw.normalize("NFC").trim();
   const reasons = new Set<ModerationReason>();
-  if (!text) return { allowed: true, reasons: [], message: null };
+  const flags = new Set<ModerationFlag>();
+  if (!text) return { allowed: true, reasons: [], flags: [], message: null };
 
   if ([...text].length > NOTE_MAX_LENGTH) reasons.add("too_long");
 
@@ -124,20 +142,28 @@ export function moderateByRules(raw: string): ModerationResult {
   if (PROFANITY_COMPACT.some((p) => comp.includes(p)) || toks.some((t) => PROFANITY_TOKENS.includes(t))) {
     reasons.add("profanity");
   }
-  if (toks.some((t) => INSULT_TOKENS.includes(t)) || comp.includes("gerizekali")) reasons.add("insult");
+  if (hasIdentityAttack(folded, comp, toks)) reasons.add("identity_attack");
+
+  if (toks.some((t) => MILD_INSULT_TOKENS.includes(t)) || comp.includes("gerizekali")) {
+    flags.add("mild_insult");
+  }
+
   if (THREAT_PATTERNS.some((re) => re.test(folded))) reasons.add("threat");
 
   if (EMAIL_RE.test(text) || EMAIL_HINT_RE.test(folded)) reasons.add("email");
   if (hasPhone(text)) reasons.add("phone");
-  if (URL_RE.test(lower)) reasons.add("link");
+  if (IBAN_RE.test(text) || IBAN_RE.test(text.replace(/\s+/g, " "))) reasons.add("iban");
+  if (TCKN_RE.test(text) || TCKN_RE.test(text.replace(/\s/g, ""))) reasons.add("tckn");
+  if (SOCIAL_URL_RE.test(lower) || URL_RE.test(lower)) reasons.add("link");
   if (HANDLE_RE.test(text) || SOCIAL_KEYWORDS.test(folded)) reasons.add("social_handle");
 
-  if (TC_RE.test(text) || PLATE_RE.test(text) || DOX_PATTERNS.some((re) => re.test(folded))) reasons.add("dox");
+  if (PLATE_RE.test(text) || DOX_PATTERNS.some((re) => re.test(folded))) reasons.add("dox");
+  // TCKN ayrı kod; dox'a da eklenmesin diye "tc no" kalıbını dox'dan çıkardım. "kimlik no" dox kalır.
 
   if (NAME_INTRO_RE.test(folded) || toks.some(looksLikeName) || CAPITALIZED_PAIR_RE.test(text)) {
     reasons.add("name");
   }
 
   const list = [...reasons];
-  return { allowed: list.length === 0, reasons: list, message: messageFor(list) };
+  return { allowed: list.length === 0, reasons: list, flags: [...flags], message: userMessage(list) };
 }

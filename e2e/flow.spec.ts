@@ -27,7 +27,7 @@ async function friendSubmit(browser: Browser, link: string, opts: { ratings: num
   return { ctx, page };
 }
 
-test("AnonAyna uçtan uca akış", async ({ browser, request }) => {
+test("Aynan uçtan uca akış", async ({ browser, request }) => {
   // --- Sahip: tema seçimi + 18+
   const ownerCtx = await browser.newContext({ permissions: ["clipboard-read", "clipboard-write"] });
   const owner = await ownerCtx.newPage();
@@ -35,16 +35,16 @@ test("AnonAyna uçtan uca akış", async ({ browser, request }) => {
   await expect(owner.getByRole("heading", { name: /Kendini nasıl görüyorsun/ })).toBeVisible();
   const startBtn = owner.getByRole("button", { name: /Teste başla/ });
   await expect(startBtn).toBeDisabled();
-  await owner.locator('[data-theme="arkadas-rolu"]').click();
+  await owner.locator('[data-theme="grup-rolu"]').click();
   await owner.locator('input[name="age18"]').check();
   await shot(owner, "01-ana-sayfa-tema-secimi");
   await startBtn.click();
 
   // --- 8 soru
-  await owner.waitForURL("**/test/arkadas-rolu");
+  await owner.waitForURL("**/test/grup-rolu");
   await expect(owner.getByText("Soru 1/8")).toBeVisible();
   await shot(owner, "02-test-soru");
-  const picks = [1, 0, 3, 1, 2, 1, 1, 1]; // çoğunluk: Kaos Motoru (b)
+  const picks = [1, 1, 1, 1, 1, 1, 1, 1]; // Kaos Pilotu
   for (let i = 0; i < 8; i++) {
     await expect(owner.getByText(`Soru ${i + 1}/8`)).toBeVisible();
     await owner.locator(`[data-choice="${picks[i]}"]`).click();
@@ -52,14 +52,14 @@ test("AnonAyna uçtan uca akış", async ({ browser, request }) => {
 
   // --- öz puan
   await expect(owner.getByText("Son adım: kendine dürüst puan ver")).toBeVisible();
-  const selfRatings = [5, 2, 4];
+  const selfRatings = [3, 0, 3];
   for (let i = 0; i < 3; i++) await owner.locator(`[data-claim="${i}"] [data-rating="${selfRatings[i]}"]`).click();
   await shot(owner, "03-sonuc-oz-puan");
   await owner.getByRole("button", { name: "Kartımı ve linkimi oluştur" }).click();
 
   // --- sonuç paneli (kilitli)
   await owner.waitForURL("**/sonuc/*");
-  await expect(owner.getByTestId("archetype")).toHaveText("Kaos Motoru");
+  await expect(owner.getByTestId("archetype")).toHaveText("Kaos Pilotu");
   await expect(owner.getByTestId("locked")).toContainText("0/2 arkadaş yanıtladı");
   const link = (await owner.getByTestId("share-link").innerText()).trim();
   expect(link).toMatch(/\/t\/[a-z2-9]{10}$/);
@@ -69,10 +69,11 @@ test("AnonAyna uçtan uca akış", async ({ browser, request }) => {
   await shot(owner, "04-sonuc-paneli-paylasim");
 
   // --- Arkadaş 1: önce moderasyona takılan not, sonra kabul
-  const f1 = await friendSubmit(browser, link, { ratings: [1, 4, 4], guess: "c", shotPrefix: "05" });
+  const f1 = await friendSubmit(browser, link, { ratings: [0, 3, 3], guess: "terapist", shotPrefix: "05" });
   await f1.page.locator('textarea[name="note"]').fill("Ahmet bana söyledi, ara 0532 123 45 67");
   await f1.page.getByRole("button", { name: "Anonim gönder" }).click();
-  await expect(f1.page.getByTestId("friend-error")).toBeVisible();
+  await expect(f1.page.getByTestId("friend-error")).toHaveText("Bu not yayınlanamaz.");
+  await expect(f1.page.getByTestId("friend-error")).not.toContainText("0532");
   await shot(f1.page, "06-moderasyon-reddi");
   await f1.page.locator('textarea[name="note"]').fill("Grupta en sakin sen değilsin, kabul et :)");
   await f1.page.getByRole("button", { name: "Anonim gönder" }).click();
@@ -82,7 +83,7 @@ test("AnonAyna uçtan uca akış", async ({ browser, request }) => {
   const dup = await f1.page.evaluate(async (s) => {
     const r = await fetch(`/api/tests/${s}/responses`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ratings: [1, 1, 1], archetypeGuess: "a", ageConfirmed: true }),
+      body: JSON.stringify({ ratings: [1, 1, 1], archetypeGuess: "org", ageConfirmed: true }),
     });
     return r.status;
   }, slug);
@@ -97,7 +98,7 @@ test("AnonAyna uçtan uca akış", async ({ browser, request }) => {
   await shot(owner, "08-sahip-kilitli-onizleme");
 
   // --- Arkadaş 2
-  const f2 = await friendSubmit(browser, link, { ratings: [2, 5, 4], guess: "c" });
+  const f2 = await friendSubmit(browser, link, { ratings: [0, 3, 3], guess: "terapist" });
   await f2.page.locator('textarea[name="note"]').fill("Planları hep sen bozuyorsun ama iyi ki varsın");
   await f2.page.getByRole("button", { name: "Anonim gönder" }).click();
   await expect(f2.page.getByTestId("friend-done")).toBeVisible();
@@ -106,9 +107,9 @@ test("AnonAyna uçtan uca akış", async ({ browser, request }) => {
   // --- Sahip: kilit açık
   await owner.reload();
   await expect(owner.getByTestId("blindspot")).toBeVisible();
-  await expect(owner.getByTestId("blindspot")).toContainText("Fark: -3.5");
+  await expect(owner.getByTestId("blindspot")).toContainText("Fark: -3");
   await expect(owner.getByTestId("notes")).toContainText("Gizli notlar (2)");
-  await expect(owner.getByTestId("compare")).toContainText("Ben kendimi Kaos Motoru sandım, arkadaşlarım Sessiz Sırdaş dedi.");
+  await expect(owner.getByTestId("compare")).toContainText("Ben kendimi Kaos Pilotu sandım, arkadaşlarım Grup Terapisti dedi.");
   await owner.getByRole("button", { name: "Karşılaştırmayı linkimde göster" }).click();
   await expect(owner.getByText("Karşılaştırma linkinde herkese açık.")).toBeVisible();
   await expect(owner.locator('img[alt="Karşılaştırma kartı"]')).toBeVisible();
@@ -126,7 +127,7 @@ test("AnonAyna uçtan uca akış", async ({ browser, request }) => {
   const f3 = await f3ctx.newPage();
   await f3.goto(link);
   await expect(f3.getByText("Bu link sahibi tarafından donduruldu")).toBeVisible();
-  await expect(f3.getByText("Ben kendimi Kaos Motoru sandım")).toBeVisible();
+  await expect(f3.getByText("Ben kendimi Kaos Pilotu sandım")).toBeVisible();
   await shot(f3, "10-dondurulmus-link");
   await f3ctx.close();
 

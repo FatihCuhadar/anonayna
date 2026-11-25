@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "AnonAyna",
-    short_name: "AnonAyna",
+    name: "Aynan",
+    short_name: "Aynan",
     description: "Kendini nasıl görüyorsun, arkadaşların seni nasıl görüyor? Anonim test ve sosyal oyun.",
     start_url: "/",
     display: "standalone",

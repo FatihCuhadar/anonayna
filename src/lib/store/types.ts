@@ -11,7 +11,7 @@ export interface Store {
   createTest(doc: TestDoc): Promise<void>;
   getTest(slug: string): Promise<TestDoc | null>;
   updateTest(slug: string, patch: Partial<TestDoc>): Promise<void>;
-  /** Testi ve tüm yanıtlarını siler (KVKK silme hakkı / 30 gün). */
+  /** Testi ve tüm yanıtlarını siler (KVKK silme hakkı / 14 gün). */
   deleteTest(slug: string): Promise<void>;
   /** Atomik: aynı cihaz ikinci kez yanıt veremez (DuplicateResponseError), sayaç artar. */
   addResponse(doc: ResponseDoc): Promise<void>;

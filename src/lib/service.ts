@@ -3,23 +3,22 @@ import {
   COMPLAINT_RETENTION_MS,
   NOTE_MAX_LENGTH,
   RATE_LIMITS,
+  REJECT_NOTE_MESSAGE,
   RETENTION_MS,
 } from "./config";
-import { moderateNote, type ModerationReason } from "./moderation";
-import { computeArchetype, isValidAnswers, isValidRatings, ARCHETYPE_KEYS } from "./scoring";
+import { moderateNote } from "./moderation";
+import { computeArchetype, isValidAnswers, isValidRatings } from "./scoring";
 import { hashIdentifier, hashToken, newId, newOwnerToken, newSlug, SLUG_RE, verifyToken } from "./security";
-import { DuplicateResponseError, getStore } from "./store";
-import { getArchetype, getTheme } from "./themes";
+import { DuplicateResponseError, getStore, type Store } from "./store";
+import { claimTexts, getArchetype, getTheme } from "./themes";
 import { buildOwnerView, computeComparison, isUnlocked, type OwnerView } from "./unlock";
-import type { ArchetypeKey, EventName, TestDoc } from "./types";
+import type { EventName, TestDoc, Theme } from "./types";
 
-export type Fail = { ok: false; status: number; code: string; message: string; reasons?: ModerationReason[] };
+export type Fail = { ok: false; status: number; code: string; message: string };
 export type Ok<T> = { ok: true; data: T };
 export type Result<T> = Ok<T> | Fail;
 
-const fail = (status: number, code: string, message: string, extra: Partial<Fail> = {}): Fail => ({
-  ok: false, status, code, message, ...extra,
-});
+const fail = (status: number, code: string, message: string): Fail => ({ ok: false, status, code, message });
 const ok = <T>(data: T): Ok<T> => ({ ok: true, data });
 
 export interface Requester {
@@ -35,20 +34,37 @@ async function limited(key: string, rule: { limit: number; windowMs: number }, n
 }
 
 const RATE_MSG = "Çok fazla deneme yaptın. Biraz sonra tekrar dene.";
+const RATINGS_MSG = "Üç iddiaya da bir seçenek işaretle.";
 
 export interface PublicTest {
   slug: string;
   themeId: string;
   themeTitle: string;
-  archetypeKey: ArchetypeKey;
+  archetypeId: string;
   archetypeName: string;
   tagline: string;
   claims: [string, string, string];
-  options: { key: ArchetypeKey; name: string }[];
+  options: { id: string; name: string; emoji?: string }[];
   frozen: boolean;
   compareShared: boolean;
   comparisonHeadline: string | null;
-  placeholderContent: boolean;
+}
+
+export function toPublicTest(test: TestDoc, theme: Theme, comparisonHeadline: string | null = null): PublicTest {
+  const archetype = getArchetype(theme, test.archetypeId);
+  return {
+    slug: test.slug,
+    themeId: theme.id,
+    themeTitle: theme.title,
+    archetypeId: archetype.id,
+    archetypeName: archetype.name,
+    tagline: archetype.description,
+    claims: claimTexts(theme),
+    options: theme.archetypes.map((a) => ({ id: a.id, name: a.name, emoji: a.emoji })),
+    frozen: test.status === "frozen",
+    compareShared: test.compareShared,
+    comparisonHeadline,
+  };
 }
 
 export async function createTest(
@@ -60,7 +76,7 @@ export async function createTest(
   const theme = typeof input.themeId === "string" ? getTheme(input.themeId) : undefined;
   if (!theme) return fail(400, "bad_theme", "Tema bulunamadı.");
   if (!isValidAnswers(theme, input.answers)) return fail(400, "bad_answers", "Cevaplar eksik ya da geçersiz.");
-  if (!isValidRatings(input.selfRatings)) return fail(400, "bad_ratings", "Üç iddiaya da 1-5 arası puan ver.");
+  if (!isValidRatings(input.selfRatings)) return fail(400, "bad_ratings", RATINGS_MSG);
   if (await limited(`create:${hashIdentifier("ip", req.ip)}`, RATE_LIMITS.createTestPerIp, now)) {
     return fail(429, "rate_limited", RATE_MSG);
   }
@@ -70,7 +86,7 @@ export async function createTest(
     slug: newSlug(),
     themeId: theme.id,
     answers: input.answers,
-    archetypeKey: computeArchetype(theme, input.answers),
+    archetypeId: computeArchetype(theme, input.answers),
     selfRatings: input.selfRatings,
     ownerTokenHash: hashToken(ownerToken),
     status: "open",
@@ -85,7 +101,7 @@ export async function createTest(
   return ok({ slug: doc.slug, ownerToken });
 }
 
-async function loadTest(slug: string) {
+export async function loadTest(slug: string) {
   if (!SLUG_RE.test(slug)) return null;
   const store = await getStore();
   const test = await store.getTest(slug);
@@ -98,26 +114,16 @@ async function loadTest(slug: string) {
 export async function getPublicTest(slug: string): Promise<Result<PublicTest>> {
   const loaded = await loadTest(slug);
   if (!loaded) return fail(404, "not_found", "Bu link bulunamadı ya da süresi doldu.");
+  return ok(await publicFromLoaded(loaded));
+}
+
+async function publicFromLoaded(loaded: { test: TestDoc; theme: Theme; store: Store }): Promise<PublicTest> {
   const { test, theme, store } = loaded;
-  const archetype = getArchetype(theme, test.archetypeKey);
   let comparisonHeadline: string | null = null;
   if (test.compareShared && isUnlocked(test.responseCount)) {
-    comparisonHeadline = computeComparison(test, theme, await store.listResponses(slug)).headline;
+    comparisonHeadline = computeComparison(test, theme, await store.listResponses(test.slug)).headline;
   }
-  return ok({
-    slug: test.slug,
-    themeId: theme.id,
-    themeTitle: theme.title,
-    archetypeKey: archetype.key,
-    archetypeName: archetype.name,
-    tagline: archetype.tagline,
-    claims: archetype.claims,
-    options: ARCHETYPE_KEYS.map((k) => ({ key: k, name: getArchetype(theme, k).name })),
-    frozen: test.status === "frozen",
-    compareShared: test.compareShared,
-    comparisonHeadline,
-    placeholderContent: theme.placeholder,
-  });
+  return toPublicTest(test, theme, comparisonHeadline);
 }
 
 export async function submitResponse(
@@ -128,16 +134,16 @@ export async function submitResponse(
   const now = req.now ?? Date.now();
   const loaded = await loadTest(slug);
   if (!loaded) return fail(404, "not_found", "Bu link bulunamadı ya da süresi doldu.");
-  const { test, store } = loaded;
+  const { test, theme, store } = loaded;
   if (test.status === "frozen") return fail(423, "frozen", "Bu link sahibi tarafından donduruldu, yeni yanıt alınmıyor.");
   if (input.ageConfirmed !== true) return fail(400, "age_required", "Devam etmek için 18 yaşından büyük olduğunu onaylamalısın.");
-  if (!isValidRatings(input.ratings)) return fail(400, "bad_ratings", "Üç iddiaya da 1-5 arası puan ver.");
-  if (typeof input.archetypeGuess !== "string" || !ARCHETYPE_KEYS.includes(input.archetypeGuess as ArchetypeKey)) {
+  if (!isValidRatings(input.ratings)) return fail(400, "bad_ratings", RATINGS_MSG);
+  if (typeof input.archetypeGuess !== "string" || !theme.archetypes.some((a) => a.id === input.archetypeGuess)) {
     return fail(400, "bad_guess", "Sence hangisi olduğunu seç.");
   }
   const note = typeof input.note === "string" ? input.note.normalize("NFC").trim() : "";
   if ([...note].length > NOTE_MAX_LENGTH) {
-    return fail(422, "moderation", `Not en fazla ${NOTE_MAX_LENGTH} karakter olabilir.`, { reasons: ["too_long"] });
+    return fail(422, "moderation", `Not en fazla ${NOTE_MAX_LENGTH} karakter olabilir.`);
   }
 
   const ipHash = hashIdentifier("ip", req.ip);
@@ -149,12 +155,14 @@ export async function submitResponse(
     return fail(429, "rate_limited", RATE_MSG);
   }
 
+  let flags: string[] | undefined;
   if (note) {
     const mod = await moderateNote(note);
     if (!mod.allowed) {
-      // Reddedilen notun metni saklanmaz; kullanıcı düzeltip tekrar gönderebilir.
-      return fail(422, "moderation", mod.message ?? "Not kabul edilmedi.", { reasons: mod.reasons });
+      // Red metni saklanmaz; kullanıcıya yalnızca genel mesaj, eşleşen veri yok, neden kodu dönülmez.
+      return fail(422, "moderation", REJECT_NOTE_MESSAGE);
     }
+    if (mod.flags.length) flags = mod.flags;
   }
 
   try {
@@ -162,9 +170,10 @@ export async function submitResponse(
       id: newId(),
       slug,
       ratings: input.ratings,
-      archetypeGuess: input.archetypeGuess as ArchetypeKey,
+      archetypeGuess: input.archetypeGuess,
       note: note || null,
       noteStatus: note ? "approved" : "none",
+      flags,
       deviceHash,
       ipHash,
       createdAt: now,
@@ -198,24 +207,48 @@ export interface OwnerPayload {
 
 export async function getOwnerView(slug: string, token: string | null): Promise<Result<OwnerPayload>> {
   const loaded = await ownerLoad(slug, token);
-  if ("error" in loaded) return loaded.error!;
+  if ("error" in loaded) return loaded.error;
   const { test, theme, store } = loaded;
-  const pub = await getPublicTest(slug);
-  if (!pub.ok) return pub;
   const responses = await store.listResponses(slug);
-  return ok({ test: pub.data, selfRatings: test.selfRatings, view: buildOwnerView(test, theme, responses), expiresAt: test.expiresAt });
+  const comparisonHeadline =
+    test.compareShared && isUnlocked(responses.length) ? computeComparison(test, theme, responses).headline : null;
+  return ok({
+    test: toPublicTest(test, theme, comparisonHeadline),
+    selfRatings: test.selfRatings,
+    view: buildOwnerView(test, theme, responses),
+    expiresAt: test.expiresAt,
+  });
+}
+
+/** Paylaşım kartı için tek test + (gerekirse) tek yanıt listesi okuması. */
+export async function getShareCardData(
+  slug: string,
+  kind: "result" | "compare",
+  ownerToken: string | null,
+) {
+  const loaded = await loadTest(slug);
+  if (!loaded) return { error: fail(404, "not_found", "Bulunamadı") } as const;
+  const { test, theme, store } = loaded;
+  if (kind === "result") {
+    return { test, theme, responses: [] as Awaited<ReturnType<Store["listResponses"]>>, public: toPublicTest(test, theme) };
+  }
+  const isOwner = verifyToken(ownerToken, test.ownerTokenHash);
+  if (!isOwner && !test.compareShared) return { error: fail(404, "not_found", "Bulunamadı") } as const;
+  const responses = await store.listResponses(slug);
+  if (!isUnlocked(responses.length)) return { error: fail(404, "not_found", "Kilitli") } as const;
+  return { test, theme, responses, public: toPublicTest(test, theme, computeComparison(test, theme, responses).headline) };
 }
 
 export async function setFrozen(slug: string, token: string | null, frozen: boolean): Promise<Result<{ frozen: boolean }>> {
   const loaded = await ownerLoad(slug, token);
-  if ("error" in loaded) return loaded.error!;
+  if ("error" in loaded) return loaded.error;
   await loaded.store.updateTest(slug, { status: frozen ? "frozen" : "open" });
   return ok({ frozen });
 }
 
 export async function setCompareShared(slug: string, token: string | null, shared: boolean): Promise<Result<{ shared: boolean }>> {
   const loaded = await ownerLoad(slug, token);
-  if ("error" in loaded) return loaded.error!;
+  if ("error" in loaded) return loaded.error;
   if (shared && !isUnlocked(loaded.test.responseCount)) {
     return fail(409, "locked", "Karşılaştırma kartı en az 2 arkadaş yanıtından sonra açılır.");
   }
@@ -225,7 +258,7 @@ export async function setCompareShared(slug: string, token: string | null, share
 
 export async function deleteTest(slug: string, token: string | null): Promise<Result<{ deleted: true }>> {
   const loaded = await ownerLoad(slug, token);
-  if ("error" in loaded) return loaded.error!;
+  if ("error" in loaded) return loaded.error;
   await loaded.store.deleteTest(slug);
   return ok({ deleted: true });
 }
@@ -239,14 +272,13 @@ export async function ownerNoteAction(
   req: Requester,
 ): Promise<Result<{ action: string }>> {
   const loaded = await ownerLoad(slug, token);
-  if ("error" in loaded) return loaded.error!;
+  if ("error" in loaded) return loaded.error;
   const { store } = loaded;
   const resp = await store.getResponse(slug, responseId);
   if (!resp || resp.noteStatus !== "approved") return fail(404, "not_found", "Not bulunamadı.");
   const now = req.now ?? Date.now();
   await store.updateResponse(slug, responseId, { note: null, noteStatus: action === "delete" ? "deleted" : "reported" });
   if (action === "report") {
-    // Bildirilen notun metni inceleme için rapora kopyalanır (5651); 30 gün sonra silinir.
     await store.addReport({
       id: newId(), slug, responseId, source: "owner", reason: `Sahip bildirimi: ${resp.note}`, createdAt: now, expiresAt: now + RETENTION_MS,
     });

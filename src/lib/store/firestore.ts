@@ -1,24 +1,49 @@
-import { getApps, initializeApp } from "firebase-admin/app";
+import { cert, getApps, initializeApp, type App } from "firebase-admin/app";
 import { getFirestore, FieldValue, type Firestore } from "firebase-admin/firestore";
 import type { ComplaintDoc, EventDoc, ReportDoc, ResponseDoc, TestDoc } from "../types";
 import { DuplicateResponseError, type Store } from "./types";
 
 /**
- * Firestore deposu (firebase-admin). Yalnızca FIRESTORE_EMULATOR_HOST tanımlıyken seçilir;
- * bu MVP'de gerçek projeye bağlanılmaz (deploy / Blaze yok).
- * Not: Bu kutuda Java olmadığı için emulator çalıştırılamadı; bu adaptör derleniyor ama
- * emulator'a karşı uçtan uca test edilmedi (README > Bilinen eksikler).
+ * Firestore deposu (firebase-admin). Vercel route handler'larından bağlanır; Firebase Functions yok.
+ * Firestore TTL politikası kullanılmaz. Süresi dolan kayıtlar okurken silinir/gizlenir;
+ * günlük temizlik /api/cron/purge ile normal silmedir.
  *
  * Koleksiyonlar: tests/{slug}, tests/{slug}/responses/{id}, tests/{slug}/responders/{deviceHash},
- * rate_limits/{key}, reports, complaints_5651, events. TTL alanı: expiresAt.
+ * rate_limits/{key}, reports, complaints_5651, events. Süre alanı: expiresAt.
  */
+function initFirebase(): App {
+  if (getApps()[0]) return getApps()[0]!;
+  if (process.env.FIRESTORE_EMULATOR_HOST) {
+    return initializeApp({ projectId: process.env.FIREBASE_PROJECT_ID || "demo-anonayna" });
+  }
+  if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+    const cred = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT) as {
+      project_id: string;
+      client_email: string;
+      private_key: string;
+    };
+    return initializeApp({
+      credential: cert({
+        projectId: cred.project_id,
+        clientEmail: cred.client_email,
+        privateKey: cred.private_key,
+      }),
+      projectId: cred.project_id,
+    });
+  }
+  const projectId = process.env.FIREBASE_PROJECT_ID;
+  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n");
+  if (!projectId || !clientEmail || !privateKey) throw new Error("Firebase servis hesabı env eksik");
+  return initializeApp({ credential: cert({ projectId, clientEmail, privateKey }), projectId });
+}
+
 export class FirestoreStore implements Store {
   readonly kind = "firestore" as const;
   private db: Firestore;
 
   constructor() {
-    const app = getApps()[0] ?? initializeApp({ projectId: process.env.FIREBASE_PROJECT_ID || "demo-anonayna" });
-    this.db = getFirestore(app);
+    this.db = getFirestore(initFirebase());
   }
 
   private test(slug: string) {
@@ -32,9 +57,12 @@ export class FirestoreStore implements Store {
   async getTest(slug: string) {
     const snap = await this.test(slug).get();
     if (!snap.exists) return null;
-    const t = snap.data() as TestDoc;
-    if (t.expiresAt <= Date.now()) return null;
-    return t;
+    const doc = snap.data() as TestDoc;
+    if (doc.expiresAt <= Date.now()) {
+      await this.deleteTest(slug);
+      return null;
+    }
+    return doc;
   }
 
   async updateTest(slug: string, patch: Partial<TestDoc>) {
@@ -59,8 +87,18 @@ export class FirestoreStore implements Store {
   }
 
   async listResponses(slug: string) {
+    const now = Date.now();
     const snap = await this.test(slug).collection("responses").get();
-    return snap.docs.map((d) => d.data() as ResponseDoc);
+    const live: ResponseDoc[] = [];
+    const expired: { ref: { delete: () => Promise<unknown> } }[] = [];
+    for (const d of snap.docs) {
+      const row = d.data() as ResponseDoc;
+      if (row.expiresAt <= now) expired.push(d);
+      else live.push(row);
+    }
+    // Okurken süresi dolanları gizle ve sil (N+1 yok: tek liste sorgusu).
+    if (expired.length) await Promise.all(expired.map((d) => d.ref.delete()));
+    return live;
   }
 
   async getResponse(slug: string, id: string) {
@@ -103,7 +141,7 @@ export class FirestoreStore implements Store {
     return snap.docs.map((d) => d.data() as EventDoc);
   }
 
-  /** Üretimde Firestore TTL politikası (expiresAt) kullanılmalı; bu yalnızca emulator/elle temizlik içindir. */
+  /** Günlük cron ve elle temizlik: süresi dolan belgeleri normal silme ile kaldırır. TTL kullanılmaz. */
   async purgeExpired(now: number) {
     let n = 0;
     const expired = await this.db.collection("tests").where("expiresAt", "<=", now).get();

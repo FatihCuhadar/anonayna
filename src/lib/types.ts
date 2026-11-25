@@ -1,41 +1,55 @@
-export type ArchetypeKey = "a" | "b" | "c" | "d";
-
 export interface Choice {
+  id: string;
   text: string;
-  archetype: ArchetypeKey;
+  /** Arketip kimliği → eklenecek tam sayı puan. */
+  scores: Record<string, number>;
 }
 
 export interface Question {
+  id: string;
   text: string;
   choices: Choice[];
 }
 
 export interface Archetype {
-  key: ArchetypeKey;
+  id: string;
   name: string;
-  tagline: string;
-  /** Sahibin paylaştığı ve arkadaşların 1-5 puanladığı 3 iddia. */
-  claims: [string, string, string];
+  emoji?: string;
+  description: string;
+}
+
+export interface Claim {
+  id: string;
+  text: string;
+  scaleId: "uyum4";
+}
+
+export interface ScaleOption {
+  id: string;
+  label: string;
+  short: string;
+  value: number;
 }
 
 export interface Theme {
   id: string;
   title: string;
   description: string;
-  /** true: içerik yer tutucudur, yayından önce Fatih'in metinleriyle değiştirilmeli. */
-  placeholder: boolean;
   questions: Question[];
   archetypes: Archetype[];
+  claims: Claim[];
 }
 
 export type TestStatus = "open" | "frozen";
+
+export type Ratings = [number, number, number];
 
 export interface TestDoc {
   slug: string;
   themeId: string;
   answers: number[];
-  archetypeKey: ArchetypeKey;
-  selfRatings: [number, number, number];
+  archetypeId: string;
+  selfRatings: Ratings;
   ownerTokenHash: string;
   status: TestStatus;
   responseCount: number;
@@ -50,10 +64,12 @@ export type NoteStatus = "none" | "approved" | "deleted" | "reported";
 export interface ResponseDoc {
   id: string;
   slug: string;
-  ratings: [number, number, number];
-  archetypeGuess: ArchetypeKey;
+  ratings: Ratings;
+  archetypeGuess: string;
   note: string | null;
   noteStatus: NoteStatus;
+  /** Yalnızca iç kayıt (ör. hafif hakaret); sahibine gösterilmez. */
+  flags?: string[];
   /** Yalnızca rate limit / tekrar engeli için; asla sahibine gösterilmez. */
   deviceHash: string;
   ipHash: string;

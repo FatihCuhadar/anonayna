@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ComplaintForm } from "@/components/ComplaintForm";
-export const metadata: Metadata = { title: "Şikayet ve İçerik Kaldırma (5651) — AnonAyna" };
+export const metadata: Metadata = { title: "Şikayet ve İçerik Kaldırma (5651) — Aynan" };
 
 export default function Sikayet() {
   return (

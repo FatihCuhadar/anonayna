@@ -79,17 +79,17 @@ export function TestRunner({ theme }: { theme: Theme }) {
       </div>
       <div className="muted">Sonucun hazır:</div>
       <div className="hero-name">{archetype!.name}</div>
-      <p>{archetype!.tagline}</p>
+      <p>{archetype!.description}</p>
       <div className="card">
         <h2>Son adım: kendine dürüst puan ver</h2>
         <p className="muted small">
           Arkadaşların da aynı üç iddiayı puanlayacak. Farkı kör nokta grafiğinde göreceksin.
         </p>
-        {archetype!.claims.map((claim, i) => (
-          <div key={claim} style={{ margin: "16px 0" }} data-claim={i}>
-            <div>“{claim}”</div>
+        {theme.claims.map((claim, i) => (
+          <div key={claim.id} style={{ margin: "16px 0" }} data-claim={i}>
+            <div>“{claim.text}”</div>
             <RatingScale
-              name={`Kendi puanın: ${claim}`}
+              name={`Kendi puanın: ${claim.text}`}
               value={self[i]}
               onChange={(v) => setSelf((s) => s.map((x, j) => (j === i ? v : x)))}
             />

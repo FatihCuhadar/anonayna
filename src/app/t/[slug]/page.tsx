@@ -8,9 +8,9 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const res = await getPublicTest(slug);
-  if (!res.ok) return { title: "AnonAyna" };
+  if (!res.ok) return { title: "Aynan" };
   const t = res.data;
-  const title = `${t.archetypeName} mı? Sence doğru mu? — AnonAyna`;
+  const title = `${t.archetypeName} mı? Sence doğru mu? — Aynan`;
   const description = t.comparisonHeadline ?? "Arkadaşını anonim puanla. Kim yazdı asla gösterilmez.";
   const kind = t.comparisonHeadline ? "compare" : "result";
   return {
@@ -33,7 +33,7 @@ export default async function FriendPage({ params }: Props) {
     return (
       <div className="card">
         <h1>Link bulunamadı</h1>
-        <p className="muted">{res.message} Testler 30 gün sonra otomatik silinir.</p>
+        <p className="muted">{res.message} Testler 14 gün sonra otomatik silinir.</p>
         <Link className="btn" href="/">
           Kendi testini çöz
         </Link>
